@@ -1,0 +1,14 @@
+{
+  "name": "bidbolt",
+  "private": true,
+  "description": "BidBolt — construction quotes for the job site",
+  "scripts": {
+    "start": "serve -s . -l tcp://0.0.0.0:$PORT"
+  },
+  "dependencies": {
+    "serve": "^14.2.5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

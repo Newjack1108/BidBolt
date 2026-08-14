@@ -1,0 +1,3413 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>BidBolt — Construction Quotes</title>
+  <meta name="description" content="BidBolt — fast construction estimates and quotes for the job site." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect rx='6' width='32' height='32' fill='%230B3D91'/%3E%3Cpath fill='%23FFD60A' d='M18.5 5 8 17.5h7.2L13.5 27 24 14.5h-7.2L18.5 5z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            royal: {
+              50: '#EEF4FF',
+              100: '#D9E6FF',
+              200: '#B3CCFF',
+              500: '#2B6CB0',
+              600: '#1E5AAD',
+              700: '#154A93',
+              800: '#0B3D91',
+              900: '#082A64',
+              950: '#061A3D'
+            },
+            gold: {
+              50: '#FFFBEA',
+              100: '#FFF3C4',
+              400: '#FFE566',
+              500: '#FFD60A',
+              600: '#E6B800',
+              700: '#C49200'
+            }
+          },
+          fontFamily: {
+            display: ['Outfit', 'system-ui', 'sans-serif'],
+            sans: ['IBM Plex Sans', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            card: '0 10px 30px -12px rgba(8, 42, 100, 0.18)',
+            float: '0 18px 50px -16px rgba(8, 42, 100, 0.35)'
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+  <style>
+    :root { color-scheme: light; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+    .font-display { font-family: Outfit, system-ui, sans-serif; }
+    button, a, summary { touch-action: manipulation; }
+    input[type='number']::-webkit-outer-spin-button,
+    input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+    .section-body { display: none; }
+    .section-card.is-open .section-body { display: block; }
+    .section-card.is-open .chevron { transform: rotate(180deg); }
+    .doc-toggle { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
+    .doc-toggle-thumb {
+      position: absolute; inset: 4px auto 4px 4px; width: calc(50% - 4px);
+      border-radius: 999px; background: #FFD60A; box-shadow: 0 2px 8px rgba(0,0,0,.15);
+      transition: transform .2s ease;
+    }
+    .doc-toggle[data-value='quote'] .doc-toggle-thumb,
+    .doc-toggle[data-value='on'] .doc-toggle-thumb,
+    .doc-toggle[data-value='stock'] .doc-toggle-thumb { transform: translateX(100%); }
+    #profile-page[data-tab='stock'] #profile-tab-company,
+    #profile-page[data-tab='company'] #profile-tab-stock { display: none; }
+    #summary-card { transition: transform .2s ease, box-shadow .2s ease; }
+    #summary-card.is-collapsed .sum-details { display: none; }
+    #summary-card.is-collapsed .sum-chevron { transform: none; }
+    #summary-card .sum-chevron { transform: rotate(180deg); transition: transform .2s ease; }
+    body[data-view='profile'] #workspace,
+    body[data-view='profile'] #summary-card,
+    body[data-view='profile'] #quote-toolbar { display: none !important; }
+    body[data-view='quote'] #profile-page { display: none; }
+    body[data-view='customer'] #workspace,
+    body[data-view='customer'] #summary-card,
+    body[data-view='customer'] #quote-toolbar,
+    body[data-view='customer'] #profile-page { display: none !important; }
+    body:not([data-view='customer']) #customer-page { display: none; }
+    body[data-view='profile'] #btn-profile {
+      background: #FFD60A;
+      color: #082A64;
+      border-color: #FFD60A;
+    }
+    body[data-locked='true'] #workspace input,
+    body[data-locked='true'] #workspace select,
+    body[data-locked='true'] #workspace textarea,
+    body[data-locked='true'] #workspace [data-add],
+    body[data-locked='true'] #workspace [data-delete] {
+      pointer-events: none;
+      opacity: 0.65;
+    }
+    body[data-locked='true'] #sign-actions input,
+    body[data-locked='true'] #sign-actions button,
+    body[data-locked='true'] #sign-actions a,
+    body[data-locked='true'] #sign-actions summary,
+    body[data-locked='true'] #extras-section button,
+    body[data-locked='true'] #saved-jobs button,
+    body[data-locked='true'] #template-list button {
+      pointer-events: auto;
+      opacity: 1;
+    }
+    #sign-pad {
+      touch-action: none;
+      display: block;
+      width: 100%;
+      height: 12rem;
+      cursor: crosshair;
+      background: #fff;
+      border-radius: 0.75rem;
+      border: 2px dashed #B3CCFF;
+    }
+    #pin-modal:not(.hidden),
+    #stock-modal:not(.hidden) { display: flex; }
+    #sign-more summary { cursor: pointer; list-style: none; }
+    #sign-more summary::-webkit-details-marker { display: none; }
+    @media (max-width: 1023px) {
+      input, select, textarea { font-size: 16px !important; }
+      body[data-view='quote'][data-sum='shut'] { padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px)); }
+      body[data-view='quote'][data-sum='open'] { padding-bottom: calc(17rem + env(safe-area-inset-bottom, 0px)); }
+      #summary-card { bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+      .line-table { min-width: 0 !important; }
+      .line-table thead { display: none; }
+      .line-table tbody, .line-table tr, .line-table td { display: block; width: 100%; }
+      .line-table tr {
+        margin-bottom: 0.75rem;
+        padding: 0.85rem;
+        border: 1px solid #B3CCFF;
+        border-radius: 0.9rem;
+        background: #EEF4FF;
+      }
+      .line-table td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.4rem 0;
+      }
+      .line-table td::before {
+        content: attr(data-label);
+        flex: 0 0 5.25rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #154A93;
+      }
+      .line-table td:first-child { display: block; }
+      .line-table td:first-child::before { display: block; margin-bottom: 0.35rem; }
+      .line-table td:last-child { justify-content: flex-end; padding-top: 0.6rem; }
+      .line-table td:last-child::before { content: none; }
+    }
+    @media (min-width: 1024px) {
+      #summary-card .sum-details { display: block !important; }
+      #summary-card .sum-chevron { display: none; }
+      #sign-pad { height: 10rem; }
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #pdf-sheet, #pdf-sheet * { visibility: visible; }
+      #pdf-sheet { position: absolute; left: 0; top: 0; width: 210mm; }
+    }
+  </style>
+</head>
+<body class="bg-royal-50 text-royal-950 antialiased" data-view="quote" data-sum="shut">
+  <a href="#workspace" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-gold-500 focus:px-4 focus:py-2">Skip to workspace</a>
+
+  <header class="sticky top-0 z-40 border-b border-royal-800 bg-royal-800 text-white" style="padding-top: env(safe-area-inset-top);">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
+      <div class="flex w-full items-center gap-3 sm:w-auto">
+        <button type="button" id="btn-home" class="flex min-h-11 flex-1 items-center gap-3 text-left sm:flex-none" aria-label="Back to quote">
+          <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gold-500 text-royal-900 shadow-sm" aria-hidden="true">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 4 13.2h6.4L8.8 22 18 10.8h-6.4L13.5 2z"/></svg>
+          </span>
+          <span>
+            <span class="font-display block text-xl font-extrabold leading-none tracking-tight">BidBolt</span>
+            <span class="text-xs font-medium text-royal-100">Simple quotes</span>
+          </span>
+        </button>
+        <button type="button" id="btn-profile" class="flex h-12 items-center gap-2 rounded-xl border-2 border-white/35 px-3 text-sm font-bold text-white hover:bg-white/10" aria-label="My company" title="My company">
+          <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>My company</span>
+        </button>
+      </div>
+
+      <div id="quote-toolbar" class="flex w-full flex-wrap items-end gap-3 sm:ml-auto sm:w-auto">
+        <div class="w-full sm:max-w-xs sm:w-64">
+          <p class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-royal-100">What are you sending?</p>
+          <div id="doc-toggle" class="doc-toggle h-12 rounded-full bg-royal-950/40 p-1" data-value="quote" role="group" aria-label="Estimate or quote">
+            <span class="doc-toggle-thumb" aria-hidden="true"></span>
+            <button type="button" data-doc="estimate" class="relative z-10 rounded-full text-sm font-bold">Estimate</button>
+            <button type="button" data-doc="quote" class="relative z-10 rounded-full text-sm font-bold text-royal-950">Quote</button>
+          </div>
+        </div>
+        <div class="flex w-full gap-2 sm:w-auto">
+          <button type="button" id="btn-new" class="h-12 flex-1 rounded-xl border-2 border-white/30 bg-white/10 px-4 text-sm font-bold hover:bg-white/20 sm:flex-none">New job</button>
+          <button type="button" id="btn-pdf" class="h-12 flex-[2] rounded-xl bg-gold-500 px-5 text-sm font-extrabold text-royal-950 shadow-sm hover:bg-gold-400 sm:min-w-[11rem] sm:flex-none">Get PDF</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="workspace" class="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-5 sm:px-6 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:pr-[22rem]">
+    <aside class="order-2 space-y-4 lg:order-none lg:sticky lg:top-24 lg:self-start">
+      <div class="section-card overflow-hidden rounded-2xl border border-royal-200 bg-white shadow-card">
+        <button type="button" class="section-toggle flex w-full items-center gap-3 p-4 text-left" aria-expanded="false">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-royal-800 text-gold-500">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+          </span>
+          <span class="flex-1">
+            <span class="font-display block text-lg font-bold text-royal-800">Your jobs</span>
+            <span class="text-xs text-royal-700/70">Saved on this phone</span>
+          </span>
+          <svg class="chevron h-5 w-5 text-royal-700 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="section-body border-t border-royal-100 px-4 pb-4">
+          <p class="mt-3 text-sm text-royal-700/80">Tap a job to open it. Add extras from the job when extra work comes up.</p>
+          <div id="saved-jobs" class="mt-3 space-y-2"></div>
+        </div>
+      </div>
+      <div class="section-card overflow-hidden rounded-2xl border border-royal-200 bg-white shadow-card">
+        <button type="button" class="section-toggle flex w-full items-center gap-3 p-4 text-left" aria-expanded="false">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-royal-800 text-gold-500">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          <span class="flex-1">
+            <span class="font-display block text-lg font-bold text-royal-800">Start from a typical job</span>
+            <span class="text-xs text-royal-700/70">Wall, plumbing, or decking</span>
+          </span>
+          <svg class="chevron h-5 w-5 text-royal-700 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="section-body border-t border-royal-100 px-4 pb-4">
+          <p class="mt-3 text-sm text-royal-700/80">Tap one to fill in starter prices. Change anything you like.</p>
+          <div id="template-list" class="mt-3 flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible"></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="order-1 min-w-0 space-y-4 lg:order-none">
+      <section class="rounded-2xl border border-royal-200 bg-white p-4 shadow-card sm:p-5">
+        <h2 id="job-details-title" class="font-display text-lg font-bold text-royal-800">Job details</h2>
+        <p id="company-banner" class="mt-1 text-sm text-royal-700/80">Add your company details so they show on the quote.</p>
+        <div id="extra-banner" class="mt-3 hidden rounded-xl border border-gold-500 bg-gold-50 p-3">
+          <p class="text-sm font-semibold text-royal-900">Extra work for job <span id="extra-parent-ref"></span></p>
+          <p id="extra-parent-meta" class="mt-1 text-sm text-royal-700/80"></p>
+          <button type="button" id="btn-back-parent" class="mt-2 h-12 w-full rounded-xl border-2 border-royal-200 bg-white px-3 text-sm font-bold text-royal-800 hover:border-gold-500 sm:w-auto">Back to the main job</button>
+        </div>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+          <label id="extra-title-wrap" class="hidden text-sm font-semibold text-royal-800 sm:col-span-2">What is the extra work?
+            <input id="f-extra-title" type="text" placeholder="e.g. Extra tiling in the en-suite" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          </label>
+          <label class="block text-sm font-semibold text-royal-800">Customer name
+            <input id="f-client" type="text" placeholder="e.g. Smith Residences Ltd" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          </label>
+          <label class="block text-sm font-semibold text-royal-800">Job number
+            <input id="f-ref" type="text" placeholder="e.g. BB-1042" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          </label>
+          <label class="block text-sm font-semibold text-royal-800 sm:col-span-2">Site address
+            <input id="f-address" type="text" placeholder="e.g. 14 Oak Lane, Manchester" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          </label>
+          <label class="block text-sm font-semibold text-royal-800">Date
+            <input id="f-date" type="date" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          </label>
+          <label class="block text-sm font-semibold text-royal-800">Start after they sign
+            <span class="mt-1 flex gap-2">
+              <input id="f-lead" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 2" class="h-12 w-24 rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+              <select id="f-lead-unit" class="h-12 min-w-0 flex-1 rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400">
+                <option value="days">days</option>
+                <option value="working-days">working days</option>
+                <option value="weeks">weeks</option>
+              </select>
+            </span>
+          </label>
+        </div>
+        <div id="sign-actions" class="mt-4 border-t border-royal-100 pt-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="sign-status-badge" class="inline-flex h-8 items-center rounded-full px-3 text-xs font-bold"></span>
+            <span id="sign-status-note" class="text-sm text-royal-700/80"></span>
+          </div>
+          <div class="mt-3 grid gap-2 sm:flex sm:flex-wrap">
+            <button type="button" id="btn-send-accept" class="h-12 w-full rounded-xl bg-gold-500 px-4 text-sm font-extrabold text-royal-950 hover:bg-gold-400 sm:w-auto">Ask customer to sign</button>
+            <a id="btn-text-link" class="inline-flex h-12 w-full items-center justify-center rounded-xl bg-royal-800 px-4 text-sm font-bold text-white hover:bg-royal-700 sm:w-auto">Text them the link</a>
+          </div>
+          <details id="sign-more" class="mt-3">
+            <summary class="h-11 rounded-xl px-1 text-sm font-bold text-royal-800">More options</summary>
+            <div class="mt-2 grid gap-2 sm:flex sm:flex-wrap">
+              <button type="button" id="btn-preview-customer" class="h-12 w-full rounded-xl border-2 border-royal-200 px-4 text-sm font-bold text-royal-800 hover:border-gold-500 hover:bg-gold-50 sm:w-auto">Preview sign page</button>
+              <button type="button" id="btn-copy-link" class="h-12 w-full rounded-xl border-2 border-royal-200 px-4 text-sm font-bold text-royal-800 hover:border-gold-500 hover:bg-gold-50 sm:w-auto">Copy the link</button>
+              <button type="button" id="btn-record-accepted" class="h-12 w-full rounded-xl border-2 border-emerald-600 px-4 text-sm font-bold text-emerald-800 hover:bg-emerald-50 sm:w-auto">They agreed</button>
+              <button type="button" id="btn-record-declined" class="h-12 w-full rounded-xl border-2 border-red-300 px-4 text-sm font-bold text-red-800 hover:bg-red-50 sm:w-auto">They said no</button>
+            </div>
+          </details>
+          <p id="sign-actions-hint" class="mt-2 text-sm text-royal-700/80">Text the customer the link. They sign, accept your terms, and a time is saved.</p>
+          <div id="job-progress" class="mt-3 hidden grid gap-2 sm:flex sm:flex-wrap">
+            <button type="button" id="btn-mark-paid" class="h-12 w-full rounded-xl bg-emerald-700 px-4 text-sm font-extrabold text-white hover:bg-emerald-600 sm:w-auto">Mark as paid</button>
+            <button type="button" id="btn-mark-completed" class="h-12 w-full rounded-xl bg-royal-800 px-4 text-sm font-bold text-white hover:bg-royal-700 sm:w-auto">Mark as completed</button>
+            <button type="button" id="btn-paid-invoice" class="h-12 w-full rounded-xl border-2 border-emerald-600 bg-emerald-50 px-4 text-sm font-extrabold text-emerald-900 hover:bg-emerald-100 sm:w-auto">Paid invoice PDF</button>
+          </div>
+          <div id="sign-preview" class="mt-3 hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+            <p class="text-xs font-bold uppercase tracking-wide text-emerald-800">Customer signature</p>
+            <img id="sign-preview-img" alt="Customer signature" class="mt-2 h-16 max-w-full rounded-lg border border-white bg-white object-contain" />
+            <p id="sign-preview-meta" class="mt-2 text-sm font-medium text-emerald-900"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="extras-section" class="rounded-2xl border border-royal-200 bg-white p-4 shadow-card sm:p-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="font-display text-lg font-bold text-royal-800">Extra work</h2>
+            <p class="mt-1 text-sm text-royal-700/80">If more work comes up, add it here. The customer must sign it before it is part of the job.</p>
+          </div>
+          <button type="button" id="btn-add-extra" class="h-12 w-full rounded-xl bg-gold-500 px-4 text-sm font-extrabold text-royal-950 hover:bg-gold-400 sm:w-auto">Add extra work</button>
+        </div>
+        <div id="extras-list" class="mt-4 space-y-2"></div>
+      </section>
+
+      <section class="section-card is-open overflow-hidden rounded-2xl border border-royal-200 bg-white shadow-card" data-section="materials">
+        <button type="button" class="section-toggle flex w-full items-center gap-3 p-4 text-left sm:p-5">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-royal-800 text-gold-500">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </span>
+          <span class="flex-1">
+            <span class="font-display block text-lg font-bold text-royal-800">Materials</span>
+            <span id="materials-hint" class="text-xs text-royal-700/70">What you buy — we add your markup</span>
+          </span>
+          <span class="section-subtotal font-display text-base font-bold text-royal-800" data-sub="materials">£0.00</span>
+          <svg class="chevron h-5 w-5 text-royal-700 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="section-body border-t border-royal-100 px-3 pb-4 sm:px-5">
+          <div class="overflow-x-auto">
+            <table class="line-table mt-3 w-full min-w-0 text-sm sm:min-w-[640px]">
+              <thead>
+                <tr class="text-left text-xs font-bold uppercase tracking-wide text-royal-700">
+                  <th class="pb-2 pr-2">Item name</th>
+                  <th class="w-28 pb-2 pr-2">Qty</th>
+                  <th class="w-32 pb-2 pr-2">Unit cost (£)</th>
+                  <th class="w-28 pb-2 pr-2 text-right">Line total</th>
+                  <th class="w-12 pb-2"></th>
+                </tr>
+              </thead>
+              <tbody id="rows-materials"></tbody>
+            </table>
+          </div>
+          <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <button type="button" data-add="materials" class="h-12 w-full rounded-xl border-2 border-dashed border-royal-300 text-sm font-bold text-royal-800 hover:border-gold-500 hover:bg-gold-50 sm:w-auto sm:px-6">+ Add material</button>
+            <button type="button" data-add="stock" class="h-12 w-full rounded-xl border-2 border-royal-800 bg-royal-800 text-sm font-bold text-white hover:bg-royal-700 sm:w-auto sm:px-6">+ From stock</button>
+          </div>
+          <p id="stock-job-hint" class="mt-2 text-sm font-medium text-royal-700/80" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="section-card is-open overflow-hidden rounded-2xl border border-royal-200 bg-white shadow-card" data-section="labor">
+        <button type="button" class="section-toggle flex w-full items-center gap-3 p-4 text-left sm:p-5">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-royal-800 text-gold-500">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+          <span class="flex-1">
+            <span class="font-display block text-lg font-bold text-royal-800">Labour</span>
+            <span id="labor-hint" class="text-xs text-royal-700/70">Who worked, hours, and rate</span>
+          </span>
+          <span class="section-subtotal font-display text-base font-bold text-royal-800" data-sub="labor">£0.00</span>
+          <svg class="chevron h-5 w-5 text-royal-700 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="section-body border-t border-royal-100 px-3 pb-4 sm:px-5">
+          <div class="overflow-x-auto">
+            <table class="line-table mt-3 w-full min-w-0 text-sm sm:min-w-[640px]">
+              <thead>
+                <tr class="text-left text-xs font-bold uppercase tracking-wide text-royal-700">
+                  <th class="pb-2 pr-2">Worker type</th>
+                  <th class="w-28 pb-2 pr-2">Hours</th>
+                  <th class="w-32 pb-2 pr-2">Hourly rate (£)</th>
+                  <th class="w-28 pb-2 pr-2 text-right">Line total</th>
+                  <th class="w-12 pb-2"></th>
+                </tr>
+              </thead>
+              <tbody id="rows-labor"></tbody>
+            </table>
+          </div>
+          <button type="button" data-add="labor" class="mt-3 h-12 w-full rounded-xl border-2 border-dashed border-royal-300 text-sm font-bold text-royal-800 hover:border-gold-500 hover:bg-gold-50 sm:w-auto sm:px-6">+ Add labour</button>
+        </div>
+      </section>
+
+      <section class="section-card overflow-hidden rounded-2xl border border-royal-200 bg-white shadow-card" data-section="travel">
+        <button type="button" class="section-toggle flex w-full items-center gap-3 p-4 text-left sm:p-5">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-royal-800 text-gold-500">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 17h1.5M19.5 17H21M5 17a2 2 0 0 0 4 0m6 0a2 2 0 0 0 4 0M7 17V7a1 1 0 0 1 1-1h5l5 5v6"/></svg>
+          </span>
+          <span class="flex-1">
+            <span class="font-display block text-lg font-bold text-royal-800">Travel</span>
+            <span class="text-xs text-royal-700/70">Miles, parking, and tolls</span>
+          </span>
+          <span class="section-subtotal font-display text-base font-bold text-royal-800" data-sub="travel">£0.00</span>
+          <svg class="chevron h-5 w-5 text-royal-700 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="section-body border-t border-royal-100 px-4 pb-4 sm:px-5">
+          <div class="mt-3 grid gap-3 sm:grid-cols-3">
+            <label class="block text-sm font-semibold text-royal-800">Mileage / distance
+              <input id="t-miles" type="number" min="0" step="0.1" inputmode="decimal" placeholder="e.g. 24" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+            </label>
+            <label class="block text-sm font-semibold text-royal-800">Cost per mile (£)
+              <input id="t-rate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 0.45" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+            </label>
+            <label class="block text-sm font-semibold text-royal-800">Parking / tolls (£)
+              <input id="t-fees" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 8.00" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-card overflow-hidden rounded-2xl border border-royal-200 bg-white shadow-card" data-section="plant">
+        <button type="button" class="section-toggle flex w-full items-center gap-3 p-4 text-left sm:p-5">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-royal-800 text-gold-500">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </span>
+          <span class="flex-1">
+            <span class="font-display block text-lg font-bold text-royal-800">Plant &amp; tools</span>
+            <span class="text-xs text-royal-700/70">Hire kit, days, and day rate</span>
+          </span>
+          <span class="section-subtotal font-display text-base font-bold text-royal-800" data-sub="plant">£0.00</span>
+          <svg class="chevron h-5 w-5 text-royal-700 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="section-body border-t border-royal-100 px-3 pb-4 sm:px-5">
+          <div class="overflow-x-auto">
+            <table class="line-table mt-3 w-full min-w-0 text-sm sm:min-w-[640px]">
+              <thead>
+                <tr class="text-left text-xs font-bold uppercase tracking-wide text-royal-700">
+                  <th class="pb-2 pr-2">Equipment name</th>
+                  <th class="w-28 pb-2 pr-2">Days</th>
+                  <th class="w-32 pb-2 pr-2">Day rate (£)</th>
+                  <th class="w-28 pb-2 pr-2 text-right">Line total</th>
+                  <th class="w-12 pb-2"></th>
+                </tr>
+              </thead>
+              <tbody id="rows-plant"></tbody>
+            </table>
+          </div>
+          <button type="button" data-add="plant" class="mt-3 h-12 w-full rounded-xl border-2 border-dashed border-royal-300 text-sm font-bold text-royal-800 hover:border-gold-500 hover:bg-gold-50 sm:w-auto sm:px-6">+ Add hire item</button>
+        </div>
+      </section>
+
+      <section class="section-card overflow-hidden rounded-2xl border border-royal-200 bg-white shadow-card" data-section="overheads">
+        <button type="button" class="section-toggle flex w-full items-center gap-3 p-4 text-left sm:p-5">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-royal-800 text-gold-500">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>
+          </span>
+          <span class="flex-1">
+            <span class="font-display block text-lg font-bold text-royal-800">Running costs</span>
+            <span id="overheads-hint" class="text-xs text-royal-700/70">Phone, insurance, wear and tear</span>
+          </span>
+          <span class="section-subtotal font-display text-base font-bold text-royal-800" data-sub="overheads">£0.00</span>
+          <svg class="chevron h-5 w-5 text-royal-700 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="section-body border-t border-royal-100 px-3 pb-4 sm:px-5">
+          <div class="overflow-x-auto">
+            <table class="line-table mt-3 w-full min-w-0 text-sm sm:min-w-[640px]">
+              <thead>
+                <tr class="text-left text-xs font-bold uppercase tracking-wide text-royal-700">
+                  <th class="pb-2 pr-2">Expense</th>
+                  <th class="w-36 pb-2 pr-2">Type</th>
+                  <th class="w-32 pb-2 pr-2">Value</th>
+                  <th class="w-28 pb-2 pr-2 text-right">Applied</th>
+                  <th class="w-12 pb-2"></th>
+                </tr>
+              </thead>
+              <tbody id="rows-overheads"></tbody>
+            </table>
+          </div>
+          <button type="button" data-add="overheads" class="mt-3 h-12 w-full rounded-xl border-2 border-dashed border-royal-300 text-sm font-bold text-royal-800 hover:border-gold-500 hover:bg-gold-50 sm:w-auto sm:px-6">+ Add running cost</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="profile-page" class="mx-auto max-w-5xl px-4 py-5 sm:px-6" data-tab="company">
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <button type="button" id="btn-back-quote" class="mb-2 inline-flex h-11 items-center text-sm font-bold text-royal-700 hover:text-royal-900">← Back to quote</button>
+        <h1 class="font-display text-2xl font-extrabold text-royal-800">My company</h1>
+        <p id="profile-lead" class="mt-1 text-sm text-royal-700/80">Your name, prices, and terms go on every quote. Bank details are locked with a PIN.</p>
+      </div>
+      <p id="profile-status" class="text-sm font-semibold text-royal-700/70" aria-live="polite"></p>
+    </div>
+
+    <div id="profile-tabs" class="doc-toggle mb-4 h-12 w-full max-w-md rounded-full border border-royal-200 bg-white p-1" data-value="company" role="tablist" aria-label="My company sections">
+      <span class="doc-toggle-thumb" aria-hidden="true"></span>
+      <button type="button" data-profile-tab="company" class="relative z-10 rounded-full text-sm font-bold text-royal-950" role="tab" aria-selected="true">Company</button>
+      <button type="button" data-profile-tab="stock" class="relative z-10 rounded-full text-sm font-bold text-royal-700" role="tab" aria-selected="false">Stock</button>
+    </div>
+
+    <div id="profile-tab-company">
+    <section class="mb-4 rounded-2xl border border-royal-200 bg-white p-4 shadow-card sm:p-5">
+      <h2 class="font-display text-lg font-bold text-royal-800">Prices you use a lot</h2>
+      <p class="mt-1 text-sm text-royal-700/80">Set these once. New jobs pick them up automatically.</p>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <label class="block text-sm font-semibold text-royal-800 sm:col-span-2 lg:col-span-3">Payment terms
+          <textarea id="p-payment" rows="3" placeholder="e.g. 50% deposit to start, balance due 14 days from invoice" class="mt-1 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 py-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400"></textarea>
+        </label>
+        <label class="block text-sm font-semibold text-royal-800">Materials margin (%)
+          <input id="p-margin" type="number" min="0" step="0.1" inputmode="decimal" placeholder="e.g. 20" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          <span class="mt-1 block text-xs font-medium text-royal-700/70">If a sheet costs you £10 and markup is 20%, you charge £12.</span>
+        </label>
+        <label class="block text-sm font-semibold text-royal-800">Labour hourly rate (£)
+          <input id="p-labour-rate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 32.00" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          <span class="mt-1 block text-xs font-medium text-royal-700/70">Used on new labour lines. You can still change it on a job.</span>
+        </label>
+        <label class="block text-sm font-semibold text-royal-800">Running cost name
+          <input id="p-overhead-name" type="text" placeholder="e.g. Running costs" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+        </label>
+        <label class="block text-sm font-semibold text-royal-800">Running cost type
+          <select id="p-overhead-type" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400">
+            <option value="fixed">Fixed £</option>
+            <option value="percent">Percent % of works</option>
+          </select>
+        </label>
+        <label class="block text-sm font-semibold text-royal-800">Running cost value
+          <input id="p-overhead-value" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 50 or 8" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          <span class="mt-1 block text-xs font-medium text-royal-700/70">Used on new jobs and new overhead rows. Edit or add extras on the quote.</span>
+        </label>
+        <label class="block text-sm font-semibold text-royal-800 sm:col-span-2">Usual start time after they sign
+          <span class="mt-1 flex gap-2">
+            <input id="p-lead" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 2" class="h-12 w-24 rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+            <select id="p-lead-unit" class="h-12 min-w-0 flex-1 rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400">
+              <option value="days">days</option>
+              <option value="working-days">working days</option>
+              <option value="weeks">weeks</option>
+            </select>
+          </span>
+          <span class="mt-1 block text-xs font-medium text-royal-700/70">Copied onto new quotes. Change it per job if a site needs longer.</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="mb-4 rounded-2xl border border-royal-200 bg-white p-4 shadow-card sm:p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="font-display text-lg font-bold text-royal-800">Bank details</h2>
+          <p class="mt-1 text-sm text-royal-700/80">These go on the quote so the customer can pay you. Locked with a PIN on this phone.</p>
+        </div>
+        <p id="bank-status" class="text-sm font-semibold text-royal-700/70" aria-live="polite"></p>
+      </div>
+
+      <div id="bank-locked" class="mt-4 hidden rounded-xl border border-royal-200 bg-royal-50 p-4">
+        <p class="text-sm font-semibold text-royal-800">Bank details are locked</p>
+        <p class="mt-1 text-sm text-royal-700/80">Enter your PIN to see them or put them on a quote.</p>
+        <button type="button" id="btn-bank-unlock" class="mt-3 h-12 w-full rounded-xl bg-royal-800 px-4 text-sm font-bold text-white hover:bg-royal-700 sm:w-auto">Unlock with PIN</button>
+      </div>
+
+      <div id="bank-fields" class="mt-3 grid gap-3 sm:grid-cols-2">
+        <label class="block text-sm font-semibold text-royal-800 sm:col-span-2">Account name
+          <input id="p-bank-name" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. Northline Build Ltd" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+        </label>
+        <label class="block text-sm font-semibold text-royal-800">Sort code
+          <input id="p-bank-sort" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="e.g. 12-34-56" maxlength="8" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+        </label>
+        <label class="block text-sm font-semibold text-royal-800">Account number
+          <input id="p-bank-acct" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="e.g. 12345678" maxlength="10" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+        </label>
+        <label class="block text-sm font-semibold text-royal-800 sm:col-span-2">Payment note
+          <input id="p-bank-note" type="text" autocomplete="off" placeholder="e.g. Please use the job reference as the payment reference" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+        </label>
+      </div>
+      <div id="bank-actions" class="mt-3 flex flex-wrap gap-2">
+        <button type="button" id="btn-bank-save" class="h-12 w-full rounded-xl bg-royal-800 px-4 text-sm font-bold text-white hover:bg-royal-700 sm:w-auto">Save with a PIN</button>
+        <button type="button" id="btn-bank-lock" class="hidden h-12 w-full rounded-xl border-2 border-royal-200 px-4 text-sm font-bold text-royal-800 hover:border-gold-500 hover:bg-gold-50 sm:w-auto">Lock now</button>
+        <button type="button" id="btn-bank-pin" class="hidden h-12 w-full rounded-xl border-2 border-royal-200 px-4 text-sm font-bold text-royal-800 hover:border-gold-500 hover:bg-gold-50 sm:w-auto">Change PIN</button>
+        <button type="button" id="btn-bank-remove" class="hidden h-12 w-full rounded-xl border-2 border-red-300 px-4 text-sm font-bold text-red-800 hover:bg-red-50 sm:w-auto">Remove bank details</button>
+      </div>
+    </section>
+
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <section class="rounded-2xl border border-royal-200 bg-white p-4 shadow-card sm:p-5">
+        <h2 class="font-display text-lg font-bold text-royal-800">Business details</h2>
+        <div class="mt-3 rounded-xl border border-royal-200 bg-royal-50 p-3 sm:p-4">
+          <p class="text-sm font-semibold text-royal-800">VAT</p>
+          <p class="mt-1 text-sm text-royal-700/80">Quotes have no VAT unless you are registered. Turn this on to add 20% VAT and your VAT number.</p>
+          <div id="vat-toggle" class="doc-toggle mt-3 h-12 rounded-full border border-royal-200 bg-white p-1" data-value="off" role="group" aria-label="VAT registered">
+            <span class="doc-toggle-thumb" aria-hidden="true"></span>
+            <button type="button" data-vat="off" class="relative z-10 rounded-full text-sm font-bold text-royal-950">No VAT</button>
+            <button type="button" data-vat="on" class="relative z-10 rounded-full text-sm font-bold text-royal-700">VAT registered</button>
+          </div>
+          <label id="vat-number-wrap" class="mt-3 hidden text-sm font-semibold text-royal-800">VAT number
+            <input id="p-vat" type="text" placeholder="e.g. GB 123 4567 89" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-white px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+            <span class="mt-1 block text-xs font-medium text-royal-700/70">Printed on quotes. 20% VAT is added to the total.</span>
+          </label>
+        </div>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+          <label class="block text-sm font-semibold text-royal-800 sm:col-span-2">Company name
+            <input id="p-company" type="text" placeholder="e.g. Northline Build Ltd" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          </label>
+          <label class="block text-sm font-semibold text-royal-800">Trading as
+            <input id="p-trading" type="text" placeholder="e.g. Northline Construction" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          </label>
+          <label class="block text-sm font-semibold text-royal-800">Contact name
+            <input id="p-contact" type="text" placeholder="e.g. Alex North" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          </label>
+          <label class="block text-sm font-semibold text-royal-800 sm:col-span-2">Address
+            <textarea id="p-address" rows="3" placeholder="Street, town, postcode" class="mt-1 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 py-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400"></textarea>
+          </label>
+          <label class="block text-sm font-semibold text-royal-800">Phone
+            <input id="p-phone" type="tel" placeholder="e.g. 07700 900123" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          </label>
+          <label class="block text-sm font-semibold text-royal-800">Email
+            <input id="p-email" type="email" placeholder="e.g. quotes@northline.build" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          </label>
+          <label class="block text-sm font-semibold text-royal-800 sm:col-span-2">Website
+            <input id="p-website" type="text" placeholder="e.g. www.northline.build" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          </label>
+          <label class="block text-sm font-semibold text-royal-800 sm:col-span-2">Company number
+            <input id="p-number" type="text" placeholder="e.g. 12345678" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          </label>
+        </div>
+      </section>
+
+      <section class="rounded-2xl border border-royal-200 bg-white p-4 shadow-card sm:p-5">
+        <h2 class="font-display text-lg font-bold text-royal-800">Terms and conditions</h2>
+        <p class="mt-1 text-sm text-royal-700/80">Printed at the bottom of every quote. Change them to match how you work.</p>
+        <label class="mt-3 block text-sm font-semibold text-royal-800">Your terms
+          <textarea id="p-terms" rows="12" class="mt-1 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 py-3 font-medium leading-relaxed outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400"></textarea>
+        </label>
+        <button type="button" id="btn-reset-terms" class="mt-3 h-12 w-full rounded-xl border-2 border-royal-200 px-4 text-sm font-bold text-royal-800 hover:border-gold-500 hover:bg-gold-50 sm:w-auto">Put back the starter terms</button>
+      </section>
+    </div>
+    </div>
+
+    <div id="profile-tab-stock">
+      <section id="stock-section" class="mb-4 rounded-2xl border border-royal-200 bg-white p-4 shadow-card sm:p-5">
+        <h2 class="font-display text-lg font-bold text-royal-800">Stock &amp; usual materials</h2>
+        <p class="mt-1 text-sm text-royal-700/80">What you buy a lot, and how many you have on the van or in the yard. On a quote, tap From stock to put them on the job and take them off this count.</p>
+        <div id="stock-list" class="mt-3 space-y-3"></div>
+        <button type="button" id="btn-add-stock" class="mt-3 h-12 w-full rounded-xl border-2 border-dashed border-royal-300 text-sm font-bold text-royal-800 hover:border-gold-500 hover:bg-gold-50 sm:w-auto sm:px-6">+ Add to stock</button>
+      </section>
+    </div>
+  </div>
+
+  <aside id="summary-card" class="is-collapsed fixed inset-x-3 z-50 rounded-2xl border-2 border-gold-500 bg-royal-800 p-3 text-white shadow-float sm:p-4 lg:inset-auto lg:bottom-6 lg:right-6 lg:w-80">
+    <button type="button" id="sum-toggle" class="flex w-full items-center gap-3 text-left" aria-expanded="false">
+      <span class="min-w-0 flex-1">
+        <span class="block text-[11px] font-bold uppercase tracking-widest text-gold-400">Job total</span>
+        <span id="sum-title" class="font-display block truncate text-base font-extrabold">Quote</span>
+      </span>
+      <span id="sum-grand" class="font-display text-2xl font-extrabold leading-none text-gold-400 sm:text-3xl">£0.00</span>
+      <svg class="sum-chevron h-6 w-6 shrink-0 text-gold-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="sum-details mt-3 border-t border-white/20 pt-3">
+      <dl class="space-y-1 text-sm">
+        <div class="flex justify-between"><dt class="text-royal-100">Works</dt><dd id="sum-works" class="font-semibold">£0.00</dd></div>
+        <div class="flex justify-between"><dt class="text-royal-100">Running costs</dt><dd id="sum-oh" class="font-semibold">£0.00</dd></div>
+        <div class="flex justify-between"><dt class="text-royal-100">Before VAT</dt><dd id="sum-net" class="font-semibold">£0.00</dd></div>
+        <div class="flex justify-between"><dt class="text-royal-100"><span id="sum-tax-label">No VAT</span> <span id="sum-tax-rate"></span></dt><dd id="sum-tax" class="font-semibold">£0.00</dd></div>
+      </dl>
+      <div id="sum-extras-block" class="mt-3 hidden border-t border-white/20 pt-3 text-sm">
+        <div class="flex justify-between"><dt class="text-royal-100">This quote</dt><dd id="sum-doc" class="font-semibold">£0.00</dd></div>
+        <div class="flex justify-between"><dt class="text-gold-400">Signed extras</dt><dd id="sum-accepted-extras" class="font-semibold text-gold-400">£0.00</dd></div>
+        <div id="sum-pending-row" class="mt-1 flex justify-between text-xs text-royal-100/80"><dt>Waiting for signature</dt><dd id="sum-pending-extras">£0.00</dd></div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="pdf-sheet" class="pointer-events-none absolute left-[-9999px] top-0 w-[210mm] bg-white p-[14mm] text-slate-900" aria-hidden="true"></div>
+
+  <div id="customer-page" class="mx-auto max-w-3xl px-4 py-6 sm:px-6" style="padding-bottom: max(1.5rem, env(safe-area-inset-bottom));">
+    <div class="rounded-2xl border border-royal-200 bg-white p-5 shadow-card sm:p-8">
+      <p id="cust-kicker" class="text-xs font-bold uppercase tracking-widest text-royal-700">Sign to accept</p>
+      <h1 id="cust-title" class="font-display mt-1 text-2xl font-extrabold text-royal-800">Quote</h1>
+      <p id="cust-company" class="mt-1 text-sm text-royal-700/80"></p>
+      <div class="mt-4 rounded-xl bg-royal-50 p-4 text-sm">
+        <p id="cust-parent-row" class="hidden"><span class="font-semibold text-royal-800">Original job:</span> <span id="cust-parent"></span></p>
+        <p><span class="font-semibold text-royal-800">Prepared for:</span> <span id="cust-client"></span></p>
+        <p class="mt-1"><span class="font-semibold text-royal-800">Site:</span> <span id="cust-address"></span></p>
+        <p class="mt-1"><span class="font-semibold text-royal-800">Reference:</span> <span id="cust-extra-ref"></span></p>
+      </div>
+      <p id="cust-desc" class="mt-4 text-base font-semibold text-royal-900"></p>
+      <div id="cust-lines" class="mt-4 overflow-x-auto text-sm"></div>
+      <div class="mt-5 rounded-xl bg-royal-800 p-4 text-white">
+        <div class="flex items-end justify-between gap-3">
+          <span id="cust-amount-label" class="text-sm font-semibold text-gold-400">Amount to accept</span>
+          <span id="cust-grand" class="font-display text-3xl font-extrabold text-gold-400">£0.00</span>
+        </div>
+      </div>
+      <div id="cust-bank" class="mt-4 hidden rounded-xl border border-royal-200 bg-royal-50 p-4 text-sm"></div>
+      <p id="cust-help" class="mt-3 text-sm text-royal-700/80">Sign below to agree to this job and the terms. We save the time you signed.</p>
+
+      <div class="mt-5">
+        <h2 class="font-display text-base font-bold text-royal-800">Terms and conditions</h2>
+        <div id="cust-terms" class="mt-2 max-h-44 overflow-y-auto rounded-xl border border-royal-200 bg-royal-50 p-3 text-xs leading-relaxed text-royal-800 whitespace-pre-wrap"></div>
+      </div>
+
+      <div id="cust-sign-form" class="mt-5 space-y-3">
+        <label class="block text-sm font-semibold text-royal-800">Full name
+          <input id="cust-signer" type="text" autocomplete="name" placeholder="Type your name" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+        </label>
+        <label class="flex items-start gap-3 text-sm font-medium text-royal-800">
+          <input id="cust-terms-check" type="checkbox" class="mt-0.5 h-6 w-6 shrink-0 rounded border-royal-300 text-royal-800 focus:ring-gold-400" />
+          <span id="cust-terms-label">I have read and accept the terms and conditions, and I accept this quote.</span>
+        </label>
+        <div>
+          <p class="text-sm font-semibold text-royal-800">Your signature</p>
+          <p class="text-sm text-royal-700/80">Sign with your finger in the box.</p>
+          <canvas id="sign-pad" width="640" height="200" aria-label="Signature box"></canvas>
+          <button type="button" id="btn-sign-clear" class="mt-2 h-10 rounded-lg px-3 text-sm font-bold text-royal-700 hover:bg-royal-50">Clear signature</button>
+        </div>
+        <p id="cust-sign-error" class="hidden text-sm font-semibold text-red-700"></p>
+      </div>
+
+      <div id="cust-signed" class="mt-5 hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+        <p class="text-sm font-bold text-emerald-900">Signed and accepted</p>
+        <img id="cust-signed-img" alt="Customer signature" class="mt-3 h-20 max-w-full rounded-lg border border-white bg-white object-contain" />
+        <p id="cust-signed-meta" class="mt-2 text-sm font-medium text-emerald-900"></p>
+      </div>
+
+      <div id="cust-actions" class="mt-5 grid gap-3 sm:flex sm:flex-wrap">
+        <button type="button" id="btn-cust-sign" class="h-14 w-full rounded-xl bg-gold-500 px-5 text-base font-extrabold text-royal-950 hover:bg-gold-400 sm:min-w-[10rem] sm:w-auto">Sign &amp; accept</button>
+        <button type="button" id="btn-cust-decline" class="h-12 w-full rounded-xl border-2 border-royal-200 px-5 text-sm font-bold text-royal-800 hover:border-red-400 hover:bg-red-50 sm:w-auto">No thanks</button>
+        <button type="button" id="btn-cust-close" class="h-12 w-full rounded-xl border-2 border-royal-200 px-5 text-sm font-bold text-royal-800 hover:bg-royal-50 sm:w-auto">Close</button>
+      </div>
+      <p id="cust-result" class="mt-4 hidden rounded-xl p-3 text-sm font-semibold"></p>
+    </div>
+  </div>
+
+  <div id="pin-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-royal-950/60 p-4" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <div class="w-full max-w-md rounded-2xl border border-royal-200 bg-white p-5 shadow-float">
+      <h2 id="pin-title" class="font-display text-lg font-bold text-royal-800">Unlock bank details</h2>
+      <p id="pin-copy" class="mt-1 text-sm text-royal-700/80">Type your PIN to see your bank details.</p>
+      <label id="pin-current-wrap" class="mt-4 block text-sm font-semibold text-royal-800">PIN
+        <input id="pin-current" type="password" inputmode="numeric" autocomplete="off" maxlength="12" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+      </label>
+      <label id="pin-new-wrap" class="mt-3 hidden text-sm font-semibold text-royal-800">New PIN
+        <input id="pin-new" type="password" inputmode="numeric" autocomplete="off" maxlength="12" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+      </label>
+      <label id="pin-confirm-wrap" class="mt-3 hidden text-sm font-semibold text-royal-800">Confirm PIN
+        <input id="pin-confirm" type="password" inputmode="numeric" autocomplete="off" maxlength="12" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+      </label>
+      <p class="mt-2 text-sm text-royal-700/80">Use 4 numbers or more. This PIN stays on this phone — we do not save it with your company details.</p>
+      <p id="pin-error" class="mt-2 hidden text-sm font-semibold text-red-700"></p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button type="button" id="pin-submit" class="h-12 w-full rounded-xl bg-gold-500 px-4 text-sm font-extrabold text-royal-950 hover:bg-gold-400 sm:w-auto">Unlock</button>
+        <button type="button" id="pin-cancel" class="h-12 w-full rounded-xl border-2 border-royal-200 px-4 text-sm font-bold text-royal-800 hover:bg-royal-50 sm:w-auto">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="stock-modal" class="fixed inset-0 z-[80] hidden items-end justify-center bg-royal-950/60 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="stock-title">
+    <div class="flex max-h-[88vh] w-full max-w-lg flex-col rounded-2xl border border-royal-200 bg-white shadow-float">
+      <div class="border-b border-royal-100 p-4 sm:p-5">
+        <h2 id="stock-title" class="font-display text-lg font-bold text-royal-800">Add from stock</h2>
+        <p class="mt-1 text-sm text-royal-700/80">Pick what this job will use. We take that amount off your stock count.</p>
+        <input id="stock-search" type="search" placeholder="Search your materials" class="mt-3 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+      </div>
+      <div id="stock-picker-list" class="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-5"></div>
+      <div class="flex flex-wrap gap-2 border-t border-royal-100 p-4 sm:p-5">
+        <button type="button" id="stock-modal-close" class="h-12 w-full rounded-xl border-2 border-royal-200 px-4 text-sm font-bold text-royal-800 hover:bg-royal-50 sm:w-auto">Close</button>
+        <button type="button" id="stock-modal-manage" class="h-12 w-full rounded-xl bg-royal-800 px-4 text-sm font-bold text-white hover:bg-royal-700 sm:w-auto">Edit stock</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function uid() {
+        return 'r' + Math.random().toString(36).slice(2, 10);
+      }
+
+      function blankStockItem() {
+        return { id: uid(), name: '', unitPrice: '', qty: '' };
+      }
+
+      function normalizeStockItem(item) {
+        item = item || {};
+        return {
+          id: item.id || uid(),
+          name: item.name || '',
+          unitPrice: item.unitPrice === '' || item.unitPrice == null ? '' : item.unitPrice,
+          qty: item.qty === '' || item.qty == null ? '' : item.qty
+        };
+      }
+
+      function defaultStock() {
+        return [
+          { id: uid(), name: '12.5mm plasterboard 2400×1200', unitPrice: 9.4, qty: '' },
+          { id: uid(), name: '70mm metal C-studs', unitPrice: 4.8, qty: '' },
+          { id: uid(), name: 'Drywall screws 25mm (box)', unitPrice: 6.8, qty: '' },
+          { id: uid(), name: 'PVA sealer 5L', unitPrice: 12.5, qty: '' },
+          { id: uid(), name: 'Acoustic insulation 70mm (pack)', unitPrice: 18.5, qty: '' },
+          { id: uid(), name: '15mm copper pipe 3m', unitPrice: 14.2, qty: '' },
+          { id: uid(), name: 'Treated decking 28×144mm 4.8m', unitPrice: 11.8, qty: '' },
+          { id: uid(), name: 'Decking screws 4.5×75mm (box)', unitPrice: 9.9, qty: '' }
+        ];
+      }
+
+      function num(value) {
+        var n = parseFloat(value);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function money(value) {
+        return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(num(value));
+      }
+
+      function todayISO() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function blankMaterial() { return { id: uid(), name: '', qty: '', unitPrice: '' }; }
+      function blankLabor() {
+        var rate = (profile && profile.labourRate !== '' && profile.labourRate != null) ? profile.labourRate : '';
+        return { id: uid(), workerType: '', hours: '', rate: rate };
+      }
+      function blankPlant() { return { id: uid(), name: '', days: '', dayRate: '' }; }
+      function blankOverhead() {
+        var type = (profile && profile.overheadType === 'percent') ? 'percent' : 'fixed';
+        var name = (profile && profile.overheadName) ? profile.overheadName : 'Running costs';
+        var value = (profile && profile.overheadValue !== '' && profile.overheadValue != null) ? profile.overheadValue : '';
+        return { id: uid(), name: name, type: type, value: value };
+      }
+
+      function profileVatRate() {
+        return (profile && profile.vatRegistered) ? 20 : 0;
+      }
+
+      function emptyJob() {
+        return {
+          id: uid(),
+          parentId: null,
+          kind: 'original',
+          extraTitle: '',
+          status: 'draft',
+          acceptedAt: '',
+          declinedAt: '',
+          paidAt: '',
+          completedAt: '',
+          signature: null,
+          updatedAt: new Date().toISOString(),
+          docType: 'quote',
+          client: '',
+          ref: '',
+          address: '',
+          date: todayISO(),
+          leadTimeValue: (profile && profile.leadTimeValue !== '' && profile.leadTimeValue != null) ? profile.leadTimeValue : '',
+          leadTimeUnit: (profile && profile.leadTimeUnit) ? profile.leadTimeUnit : 'weeks',
+          taxRate: profileVatRate(),
+          materials: [blankMaterial()],
+          labor: [blankLabor()],
+          travel: { miles: '', rate: '', fees: '' },
+          plant: [blankPlant()],
+          overheads: [blankOverhead()]
+        };
+      }
+
+      var PROFILE_KEY = 'bidbolt-profile';
+      var BANK_KEY = 'bidbolt-bank';
+      var JOBS_KEY = 'bidbolt-jobs';
+      var ACTIVE_KEY = 'bidbolt-active';
+      var DEFAULT_TERMS = [
+        '1. This quote/estimate is valid for 30 days from the date shown unless withdrawn earlier.',
+        '2. Prices cover only the works and items listed. Extra work, hidden defects, or client changes will be priced separately as additional works orders linked to the original job, and only form part of the contract once accepted by the customer.',
+        '3. A deposit may be required before materials are ordered or works start.',
+        '4. Invoices are due within 14 days of the invoice date unless otherwise agreed in writing.',
+        '5. The client is responsible for site access, parking, and any permissions or consents required.',
+        '6. Materials remain the property of the contractor until paid for in full.',
+        '7. Delays caused by weather, access, other trades, or client instructions may affect programme and cost.',
+        '8. Making good, decoration, waste disposal, and items not listed are excluded unless stated.',
+        '9. The contractor holds public liability insurance. Certificates are available on request.',
+        '10. Signing this document constitutes acceptance of the works and these terms. Additional works orders require a separate signature and only form part of the job once signed.'
+      ].join('\n');
+
+      var DEFAULT_PAYMENT = 'Payment due within 14 days of invoice. A deposit may be required before materials are ordered or works start.';
+
+      function emptyProfile() {
+        return {
+          companyName: '',
+          tradingAs: '',
+          contactName: '',
+          address: '',
+          phone: '',
+          email: '',
+          website: '',
+          vatRegistered: false,
+          vatNumber: '',
+          companyNumber: '',
+          paymentTerms: DEFAULT_PAYMENT,
+          materialsMargin: '',
+          labourRate: '',
+          overheadName: 'Running costs',
+          overheadType: 'percent',
+          overheadValue: '',
+          leadTimeValue: 2,
+          leadTimeUnit: 'weeks',
+          terms: DEFAULT_TERMS,
+          stock: defaultStock()
+        };
+      }
+
+      function loadProfile() {
+        try {
+          var raw = localStorage.getItem(PROFILE_KEY);
+          if (!raw) return emptyProfile();
+          var parsed = JSON.parse(raw);
+          delete parsed.accountNumber;
+          delete parsed.sortCode;
+          delete parsed.bank;
+          delete parsed.bankDetails;
+          var merged = Object.assign(emptyProfile(), parsed);
+          if (parsed.vatRegistered == null) {
+            merged.vatRegistered = !!(String(merged.vatNumber || '').trim());
+          } else {
+            merged.vatRegistered = !!parsed.vatRegistered;
+          }
+          if (!Array.isArray(merged.stock)) merged.stock = defaultStock();
+          else merged.stock = merged.stock.map(normalizeStockItem);
+          return merged;
+        } catch (err) {
+          return emptyProfile();
+        }
+      }
+
+      function emptyBank() {
+        return { accountName: '', sortCode: '', accountNumber: '', payRef: '' };
+      }
+
+      function hasSubtle() {
+        return !!(window.crypto && crypto.subtle && window.isSecureContext);
+      }
+
+      function toB64(bytes) {
+        var bin = '';
+        var i;
+        for (i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function fromB64(str) {
+        var bin = atob(str);
+        var out = new Uint8Array(bin.length);
+        var i;
+        for (i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function concatBytes(a, b) {
+        var out = new Uint8Array(a.length + b.length);
+        out.set(a, 0);
+        out.set(b, a.length);
+        return out;
+      }
+
+      function sha256sync(bytes) {
+        var K = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ];
+        function rr(x, n) { return (x >>> n) | (x << (32 - n)); }
+        var extra = bytes.length % 64;
+        var pad = extra < 56 ? 64 - extra : 128 - extra;
+        var buf = new Uint8Array(bytes.length + pad);
+        buf.set(bytes);
+        buf[bytes.length] = 0x80;
+        var bitLen = bytes.length * 8;
+        var dv = new DataView(buf.buffer);
+        dv.setUint32(buf.length - 4, bitLen, false);
+        var h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+        var h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+        var w = new Uint32Array(64);
+        var i, j, a, b, c, d, e, f, g, h, t1, t2, s0, s1, ch, maj, chunk;
+        for (i = 0; i < buf.length; i += 64) {
+          for (j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4, false);
+          for (j = 16; j < 64; j++) {
+            s0 = rr(w[j - 15], 7) ^ rr(w[j - 15], 18) ^ (w[j - 15] >>> 3);
+            s1 = rr(w[j - 2], 17) ^ rr(w[j - 2], 19) ^ (w[j - 2] >>> 10);
+            w[j] = (w[j - 16] + s0 + w[j - 7] + s1) >>> 0;
+          }
+          a = h0; b = h1; c = h2; d = h3; e = h4; f = h5; g = h6; h = h7;
+          for (j = 0; j < 64; j++) {
+            s1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+            ch = (e & f) ^ (~e & g);
+            t1 = (h + s1 + ch + K[j] + w[j]) >>> 0;
+            s0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+            maj = (a & b) ^ (a & c) ^ (b & c);
+            t2 = (s0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0;
+            d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+          h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+        }
+        var out = new Uint8Array(32);
+        var view = new DataView(out.buffer);
+        view.setUint32(0, h0, false); view.setUint32(4, h1, false);
+        view.setUint32(8, h2, false); view.setUint32(12, h3, false);
+        view.setUint32(16, h4, false); view.setUint32(20, h5, false);
+        view.setUint32(24, h6, false); view.setUint32(28, h7, false);
+        return out;
+      }
+
+      function textBytes(str) {
+        return new TextEncoder().encode(str);
+      }
+
+      function bytesText(bytes) {
+        return new TextDecoder().decode(bytes);
+      }
+
+      function xorBytes(a, b) {
+        var out = new Uint8Array(a.length);
+        var i;
+        for (i = 0; i < a.length; i++) out[i] = a[i] ^ b[i % b.length];
+        return out;
+      }
+
+      function stretchKey(pin, salt, rounds) {
+        var block = concatBytes(textBytes(pin), salt);
+        var i;
+        for (i = 0; i < rounds; i++) block = sha256sync(concatBytes(block, salt));
+        return block;
+      }
+
+      function streamMask(key, iv, length) {
+        var out = new Uint8Array(length);
+        var offset = 0;
+        var n = 0;
+        var block, take;
+        while (offset < length) {
+          block = sha256sync(concatBytes(concatBytes(key, iv), new Uint8Array([n >> 24, n >> 16, n >> 8, n])));
+          take = Math.min(32, length - offset);
+          out.set(block.subarray(0, take), offset);
+          offset += take;
+          n += 1;
+        }
+        return out;
+      }
+
+      function encryptBankFallback(pin, payload) {
+        var salt = crypto.getRandomValues(new Uint8Array(16));
+        var iv = crypto.getRandomValues(new Uint8Array(16));
+        var key = stretchKey(pin, salt, 12000);
+        var plain = textBytes(JSON.stringify(payload));
+        var data = xorBytes(plain, streamMask(key, iv, plain.length));
+        var mac = sha256sync(concatBytes(key, data));
+        return { v: 1, alg: 'sha-stream', salt: toB64(salt), iv: toB64(iv), data: toB64(data), mac: toB64(mac) };
+      }
+
+      function decryptBankFallback(pin, vault) {
+        var salt = fromB64(vault.salt);
+        var iv = fromB64(vault.iv);
+        var data = fromB64(vault.data);
+        var key = stretchKey(pin, salt, 12000);
+        var mac = sha256sync(concatBytes(key, data));
+        if (toB64(mac) !== vault.mac) throw new Error('bad pin');
+        var plain = xorBytes(data, streamMask(key, iv, data.length));
+        return JSON.parse(bytesText(plain));
+      }
+
+      function encryptBankSubtle(pin, payload) {
+        var salt = crypto.getRandomValues(new Uint8Array(16));
+        var iv = crypto.getRandomValues(new Uint8Array(12));
+        var material = crypto.subtle.importKey('raw', textBytes(pin), 'PBKDF2', false, ['deriveKey']);
+        return material.then(function (base) {
+          return crypto.subtle.deriveKey(
+            { name: 'PBKDF2', salt: salt, iterations: 150000, hash: 'SHA-256' },
+            base,
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['encrypt']
+          );
+        }).then(function (key) {
+          return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, textBytes(JSON.stringify(payload)));
+        }).then(function (buf) {
+          return { v: 1, alg: 'aes-gcm', salt: toB64(salt), iv: toB64(iv), data: toB64(new Uint8Array(buf)) };
+        });
+      }
+
+      function decryptBankSubtle(pin, vault) {
+        var salt = fromB64(vault.salt);
+        var iv = fromB64(vault.iv);
+        var data = fromB64(vault.data);
+        return crypto.subtle.importKey('raw', textBytes(pin), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+          return crypto.subtle.deriveKey(
+            { name: 'PBKDF2', salt: salt, iterations: 150000, hash: 'SHA-256' },
+            base,
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['decrypt']
+          );
+        }).then(function (key) {
+          return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, data);
+        }).then(function (buf) {
+          return JSON.parse(bytesText(new Uint8Array(buf)));
+        });
+      }
+
+      function encryptBank(pin, payload) {
+        if (hasSubtle()) return encryptBankSubtle(pin, payload);
+        return Promise.resolve(encryptBankFallback(pin, payload));
+      }
+
+      function decryptBank(pin, vault) {
+        if (vault.alg === 'aes-gcm' && hasSubtle()) return decryptBankSubtle(pin, vault);
+        if (vault.alg === 'aes-gcm' && !hasSubtle()) return Promise.reject(new Error('secure context required'));
+        try {
+          return Promise.resolve(decryptBankFallback(pin, vault));
+        } catch (err) {
+          return Promise.reject(err);
+        }
+      }
+
+      function readBankVault() {
+        try {
+          var raw = localStorage.getItem(BANK_KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          return parsed && parsed.data ? parsed : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function writeBankVault(vault) {
+        localStorage.setItem(BANK_KEY, JSON.stringify(vault));
+      }
+
+      function clearBankVault() {
+        localStorage.removeItem(BANK_KEY);
+      }
+
+      function bankHasContent(details) {
+        details = details || bank;
+        return !!(details && (String(details.accountName || '').trim() || String(details.sortCode || '').trim() || String(details.accountNumber || '').trim()));
+      }
+
+      function digitsOnly(value) {
+        return String(value || '').replace(/\D/g, '');
+      }
+
+      function formatSortCode(value) {
+        var d = digitsOnly(value).slice(0, 6);
+        if (d.length <= 2) return d;
+        if (d.length <= 4) return d.slice(0, 2) + '-' + d.slice(2);
+        return d.slice(0, 2) + '-' + d.slice(2, 4) + '-' + d.slice(4);
+      }
+
+      function normalizeJob(job) {
+        var base = emptyJob();
+        var merged = Object.assign(base, job || {});
+        if (!merged.id) merged.id = uid();
+        if (!merged.kind) merged.kind = merged.parentId ? 'extra' : 'original';
+        if (!merged.status) merged.status = 'draft';
+        if (!merged.extraTitle) merged.extraTitle = '';
+        if (!merged.acceptedAt) merged.acceptedAt = '';
+        if (!merged.declinedAt) merged.declinedAt = '';
+        if (!merged.paidAt) merged.paidAt = '';
+        if (!merged.completedAt) merged.completedAt = '';
+        if (!merged.signature) merged.signature = null;
+        if (!merged.materials || !merged.materials.length) merged.materials = [blankMaterial()];
+        if (!merged.labor || !merged.labor.length) merged.labor = [blankLabor()];
+        if (!merged.plant || !merged.plant.length) merged.plant = [blankPlant()];
+        if (!merged.overheads || !merged.overheads.length) merged.overheads = [blankOverhead()];
+        if (!merged.travel) merged.travel = { miles: '', rate: '', fees: '' };
+        return merged;
+      }
+
+      function loadJobs() {
+        try {
+          var raw = localStorage.getItem(JOBS_KEY);
+          if (!raw) return [];
+          var parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map(normalizeJob);
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function persistJobs() {
+        try {
+          localStorage.setItem(JOBS_KEY, JSON.stringify(jobs));
+          if (state && state.id) localStorage.setItem(ACTIVE_KEY, state.id);
+        } catch (err) {}
+      }
+
+      function upsertJob(job) {
+        if (!job || !job.id) return;
+        job.updatedAt = new Date().toISOString();
+        var copy = clone(job);
+        var i = jobs.findIndex(function (j) { return j.id === job.id; });
+        if (i >= 0) jobs[i] = copy;
+        else jobs.push(copy);
+        if (job.kind !== 'extra') syncExtrasFromParent(job);
+        persistJobs();
+      }
+
+      function syncExtrasFromParent(parent) {
+        jobs.forEach(function (j) {
+          if (j.parentId === parent.id) {
+            j.client = parent.client;
+            j.address = parent.address;
+          }
+        });
+      }
+
+      function jobById(id) {
+        return jobs.find(function (j) { return j.id === id; });
+      }
+
+      function extrasFor(jobId) {
+        return jobs.filter(function (j) { return j.parentId === jobId; }).sort(function (a, b) {
+          return (a.ref || '').localeCompare(b.ref || '');
+        });
+      }
+
+      function parentJob(job) {
+        if (!job || !job.parentId) return null;
+        if (state && state.id === job.parentId) return state;
+        return jobById(job.parentId) || null;
+      }
+
+      function rootJob(job) {
+        var current = job;
+        var guard = 0;
+        while (current && current.parentId && guard < 8) {
+          current = parentJob(current) || current;
+          guard += 1;
+          if (current && !current.parentId) break;
+        }
+        return current;
+      }
+
+      function originals() {
+        return jobs.filter(function (j) { return j.kind !== 'extra'; }).sort(function (a, b) {
+          return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+        });
+      }
+
+      function jobHasContent(job) {
+        if (!job) return false;
+        if (job.kind === 'extra') return true;
+        if (job.client || job.ref || job.address) return true;
+        if (extrasFor(job.id).length) return true;
+        var named = (job.materials || []).some(function (r) { return r.name; }) ||
+          (job.labor || []).some(function (r) { return r.workerType; }) ||
+          (job.plant || []).some(function (r) { return r.name; });
+        return named;
+      }
+
+      function jobLabel(job) {
+        if (!job) return 'Untitled job';
+        if (job.kind === 'extra') return job.extraTitle || job.ref || 'Extra works';
+        return job.ref || job.client || 'Untitled job';
+      }
+
+      function nextExtraRef(parent) {
+        var existing = extrasFor(parent.id);
+        var n = existing.length + 1;
+        var base = (parent.ref || 'JOB').replace(/\s+/g, '');
+        var candidate = base + '-X' + n;
+        while (existing.some(function (j) { return j.ref === candidate; })) {
+          n += 1;
+          candidate = base + '-X' + n;
+        }
+        return candidate;
+      }
+
+      function persistJobSoon() {
+        clearTimeout(jobSaveTimer);
+        jobSaveTimer = setTimeout(function () {
+          upsertJob(state);
+          renderSavedJobs();
+          renderExtrasList();
+          updateSummary();
+        }, 250);
+      }
+
+      var TEMPLATES = [
+        {
+          id: 'partition',
+          name: 'Standard Internal Wall Partitioning',
+          blurb: 'Metal stud, board, and acoustic insulation for a typical room split.',
+          job: {
+            client: 'Harris Family Home',
+            ref: 'BB-WALL-01',
+            address: '22 Maple Close, Leeds LS12 4QT',
+            materials: [
+              { id: uid(), name: '70mm metal C-studs', qty: 12, unitPrice: 4.8 },
+              { id: uid(), name: '70mm metal U-tracks', qty: 6, unitPrice: 5.2 },
+              { id: uid(), name: '12.5mm plasterboard 2400×1200', qty: 8, unitPrice: 9.4 },
+              { id: uid(), name: 'Acoustic insulation 70mm (pack)', qty: 6, unitPrice: 18.5 },
+              { id: uid(), name: 'Drywall screws 25mm (box)', qty: 2, unitPrice: 6.8 },
+              { id: uid(), name: 'Jointing tape & compound kit', qty: 1, unitPrice: 14.9 },
+              { id: uid(), name: 'PVA sealer 5L', qty: 1, unitPrice: 12.5 }
+            ],
+            labor: [
+              { id: uid(), workerType: 'Carpenter / dryliner', hours: 16, rate: 32 },
+              { id: uid(), workerType: 'Skilled labourer', hours: 8, rate: 22 }
+            ],
+            travel: { miles: 28, rate: 0.45, fees: 8 },
+            plant: [
+              { id: uid(), name: 'SDS drill & dust extractor', days: 2, dayRate: 28 },
+              { id: uid(), name: 'Drywall lifter', days: 1, dayRate: 35 }
+            ],
+            overheads: [
+              { id: uid(), name: 'Phone / admin', type: 'fixed', value: 15 },
+              { id: uid(), name: 'Insurance', type: 'fixed', value: 25 },
+              { id: uid(), name: 'Tool wear & tear', type: 'percent', value: 3 }
+            ]
+          }
+        },
+        {
+          id: 'plumbing',
+          name: 'Basic Bathroom First Fix Plumbing',
+          blurb: 'Copper supplies, waste, valves, and first-fix labour for one bathroom.',
+          job: {
+            client: 'Oakview Developments',
+            ref: 'BB-PLUMB-14',
+            address: '8 Riverside Mews, Bristol BS1 6NY',
+            materials: [
+              { id: uid(), name: '15mm copper pipe 3m', qty: 8, unitPrice: 14.2 },
+              { id: uid(), name: '22mm copper pipe 3m', qty: 4, unitPrice: 22.8 },
+              { id: uid(), name: '15mm isolation valves', qty: 6, unitPrice: 6.4 },
+              { id: uid(), name: 'Solder ring fittings pack', qty: 2, unitPrice: 18.9 },
+              { id: uid(), name: '40mm waste pipe 3m', qty: 3, unitPrice: 9.6 },
+              { id: uid(), name: 'WC pan connector', qty: 1, unitPrice: 8.5 },
+              { id: uid(), name: 'Pipe clips & fixings', qty: 1, unitPrice: 12 },
+              { id: uid(), name: 'Flux, solder & consumables', qty: 1, unitPrice: 16.4 }
+            ],
+            labor: [
+              { id: uid(), workerType: 'Qualified plumber', hours: 14, rate: 42 },
+              { id: uid(), workerType: 'Mate / labourer', hours: 7, rate: 20 }
+            ],
+            travel: { miles: 18, rate: 0.45, fees: 15 },
+            plant: [
+              { id: uid(), name: 'Pipe freezer kit', days: 1, dayRate: 42 },
+              { id: uid(), name: 'Core drill', days: 1, dayRate: 38 }
+            ],
+            overheads: [
+              { id: uid(), name: 'Phone / admin', type: 'fixed', value: 12 },
+              { id: uid(), name: 'Insurance', type: 'percent', value: 4 },
+              { id: uid(), name: 'Tool wear & tear', type: 'percent', value: 2.5 }
+            ]
+          }
+        },
+        {
+          id: 'decking',
+          name: 'Garden Decking Installation',
+          blurb: 'Treated timber deck around 3.6m × 4.8m with sub-frame and stain.',
+          job: {
+            client: 'Priya & Tom Walsh',
+            ref: 'BB-DECK-07',
+            address: '41 Hillside Road, Guildford GU2 7AB',
+            materials: [
+              { id: uid(), name: 'Treated decking 28×144mm 4.8m', qty: 32, unitPrice: 11.8 },
+              { id: uid(), name: 'Treated joists 47×150mm 4.8m', qty: 10, unitPrice: 14.6 },
+              { id: uid(), name: 'Concrete post mix 20kg', qty: 12, unitPrice: 5.4 },
+              { id: uid(), name: 'Decking screws 4.5×75mm (box 250)', qty: 3, unitPrice: 9.9 },
+              { id: uid(), name: 'Joist hangers & nails', qty: 1, unitPrice: 28 },
+              { id: uid(), name: 'Weed membrane 4×10m', qty: 1, unitPrice: 16.5 },
+              { id: uid(), name: 'Exterior wood stain 5L', qty: 2, unitPrice: 32 },
+              { id: uid(), name: 'Gravel / hardcore 850kg bag', qty: 6, unitPrice: 4.8 }
+            ],
+            labor: [
+              { id: uid(), workerType: 'Carpenter', hours: 24, rate: 34 },
+              { id: uid(), workerType: 'Labourer', hours: 16, rate: 20 }
+            ],
+            travel: { miles: 42, rate: 0.45, fees: 0 },
+            plant: [
+              { id: uid(), name: 'Circular saw', days: 3, dayRate: 18 },
+              { id: uid(), name: 'SDS drill', days: 2, dayRate: 22 },
+              { id: uid(), name: 'Compactor plate', days: 1, dayRate: 45 }
+            ],
+            overheads: [
+              { id: uid(), name: 'Phone / admin', type: 'fixed', value: 18 },
+              { id: uid(), name: 'Insurance', type: 'fixed', value: 40 },
+              { id: uid(), name: 'Tool wear & tear', type: 'percent', value: 3 }
+            ]
+          }
+        }
+      ];
+
+      var profile = loadProfile();
+      var jobs = loadJobs();
+      var state = emptyJob();
+      var activeTemplate = '';
+      var saveTimer = null;
+      var jobSaveTimer = null;
+      var bankSaveTimer = null;
+      var customerJobId = '';
+      var bank = emptyBank();
+      var bankUnlocked = false;
+      var bankPin = '';
+      var pinWait = null;
+
+      var els = {
+        toggle: document.getElementById('doc-toggle'),
+        pdfBtn: document.getElementById('btn-pdf'),
+        templates: document.getElementById('template-list'),
+        materials: document.getElementById('rows-materials'),
+        labor: document.getElementById('rows-labor'),
+        plant: document.getElementById('rows-plant'),
+        overheads: document.getElementById('rows-overheads'),
+        miles: document.getElementById('t-miles'),
+        trate: document.getElementById('t-rate'),
+        fees: document.getElementById('t-fees'),
+        client: document.getElementById('f-client'),
+        ref: document.getElementById('f-ref'),
+        address: document.getElementById('f-address'),
+        date: document.getElementById('f-date'),
+        lead: document.getElementById('f-lead'),
+        leadUnit: document.getElementById('f-lead-unit'),
+        vatToggle: document.getElementById('vat-toggle'),
+        pdf: document.getElementById('pdf-sheet'),
+        banner: document.getElementById('company-banner'),
+        profileStatus: document.getElementById('profile-status'),
+        pCompany: document.getElementById('p-company'),
+        pTrading: document.getElementById('p-trading'),
+        pContact: document.getElementById('p-contact'),
+        pAddress: document.getElementById('p-address'),
+        pPhone: document.getElementById('p-phone'),
+        pEmail: document.getElementById('p-email'),
+        pWebsite: document.getElementById('p-website'),
+        pVat: document.getElementById('p-vat'),
+        pNumber: document.getElementById('p-number'),
+        pPayment: document.getElementById('p-payment'),
+        pMargin: document.getElementById('p-margin'),
+        pLabourRate: document.getElementById('p-labour-rate'),
+        pOverheadName: document.getElementById('p-overhead-name'),
+        pOverheadType: document.getElementById('p-overhead-type'),
+        pOverheadValue: document.getElementById('p-overhead-value'),
+        pLead: document.getElementById('p-lead'),
+        pLeadUnit: document.getElementById('p-lead-unit'),
+        pTerms: document.getElementById('p-terms'),
+        extraTitle: document.getElementById('f-extra-title'),
+        extraBanner: document.getElementById('extra-banner'),
+        extraActions: document.getElementById('sign-actions'),
+        extrasSection: document.getElementById('extras-section'),
+        extrasList: document.getElementById('extras-list'),
+        savedJobs: document.getElementById('saved-jobs')
+      };
+
+      function leadUnitLabel(value, unit) {
+        var n = num(value);
+        var key = unit || 'weeks';
+        var labels = {
+          days: n === 1 ? 'day' : 'days',
+          'working-days': n === 1 ? 'working day' : 'working days',
+          weeks: n === 1 ? 'week' : 'weeks'
+        };
+        return labels[key] || 'weeks';
+      }
+
+      function leadTimeText(value, unit) {
+        if (value === '' || value == null || !num(value)) return '';
+        return num(value) + ' ' + leadUnitLabel(value, unit) + ' from acceptance of this quote';
+      }
+
+      function materialsMarginPct() {
+        return num(profile.materialsMargin);
+      }
+
+      function materialsFactor() {
+        return 1 + (materialsMarginPct() / 100);
+      }
+
+      function materialSellUnit(cost) {
+        return num(cost) * materialsFactor();
+      }
+
+      function materialLineTotal(row) {
+        return num(row.qty) * materialSellUnit(row.unitPrice);
+      }
+
+      function labourRateFor(row) {
+        if (row.rate !== '' && row.rate != null) return num(row.rate);
+        return num(profile.labourRate);
+      }
+
+      function laborLineTotal(row) {
+        return num(row.hours) * labourRateFor(row);
+      }
+
+      function lineTotal(qty, price) {
+        return num(qty) * num(price);
+      }
+
+      function worksTotalsFor(job) {
+        job = job || state;
+        var materials = (job.materials || []).reduce(function (s, r) { return s + materialLineTotal(r); }, 0);
+        var labor = (job.labor || []).reduce(function (s, r) { return s + laborLineTotal(r); }, 0);
+        var travel = num(job.travel && job.travel.miles) * num(job.travel && job.travel.rate) + num(job.travel && job.travel.fees);
+        var plant = (job.plant || []).reduce(function (s, r) { return s + lineTotal(r.days, r.dayRate); }, 0);
+        return { materials: materials, labor: labor, travel: travel, plant: plant, works: materials + labor + travel + plant };
+      }
+
+      function worksTotals() {
+        return worksTotalsFor(state);
+      }
+
+      function computeFor(job) {
+        job = job || state;
+        var w = worksTotalsFor(job);
+        var overheads = (job.overheads || []).reduce(function (s, r) { return s + overheadAmount(r, w.works); }, 0);
+        var net = w.works + overheads;
+        var taxRate = profileVatRate();
+        var tax = net * (taxRate / 100);
+        return {
+          materials: w.materials,
+          labor: w.labor,
+          travel: w.travel,
+          plant: w.plant,
+          works: w.works,
+          overheads: overheads,
+          net: net,
+          taxRate: taxRate,
+          tax: tax,
+          grand: net + tax
+        };
+      }
+
+      function extrasTotals(jobId) {
+        var list = extrasFor(jobId);
+        var accepted = 0;
+        var pending = 0;
+        list.forEach(function (j) {
+          var g = computeFor(j).grand;
+          if (isAcceptedLike(j)) accepted += g;
+          else if (j.status === 'pending' || j.status === 'draft') pending += g;
+        });
+        return { accepted: accepted, pending: pending, count: list.length };
+      }
+
+      function compute() {
+        return computeFor(state);
+      }
+
+      function docTitle() {
+        if (state.kind === 'extra') return 'Extra work';
+        return state.docType === 'estimate' ? 'Estimate' : 'Quote';
+      }
+
+      function overheadAmount(row, works) {
+        var value = num(row.value);
+        if (row.type === 'percent') return works * (value / 100);
+        return value;
+      }
+
+      function inputClass() {
+        return 'h-12 w-full rounded-lg border border-royal-200 bg-royal-50 px-3 text-base font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400';
+      }
+
+      function deleteBtn() {
+        return '<button type="button" data-delete class="flex h-12 w-12 items-center justify-center rounded-lg text-royal-700 hover:bg-red-50 hover:text-red-700" aria-label="Remove">' +
+          '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>';
+      }
+
+      function renderMaterials() {
+        els.materials.innerHTML = state.materials.map(function (row) {
+          return '<tr data-row-id="' + row.id + '" data-kind="materials" class="align-top">' +
+            '<td data-label="Item" class="py-1.5 pr-2"><input data-field="name" type="text" placeholder="e.g. Plasterboard" value="' + esc(row.name) + '" class="' + inputClass() + '" /></td>' +
+            '<td data-label="Qty" class="py-1.5 pr-2"><input data-field="qty" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="' + esc(row.qty) + '" class="' + inputClass() + '" /></td>' +
+            '<td data-label="You pay £" class="py-1.5 pr-2"><input data-field="unitPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="' + esc(row.unitPrice) + '" class="' + inputClass() + '" /></td>' +
+            '<td data-label="Line total" class="py-1.5 pr-2 text-right"><span data-line class="inline-flex h-12 items-center justify-end font-semibold">' + money(materialLineTotal(row)) + '</span></td>' +
+            '<td class="py-1.5">' + deleteBtn() + '</td></tr>';
+        }).join('');
+      }
+
+      function renderLabor() {
+        var ratePlaceholder = num(profile.labourRate) ? String(profile.labourRate) : '0.00';
+        els.labor.innerHTML = state.labor.map(function (row) {
+          return '<tr data-row-id="' + row.id + '" data-kind="labor" class="align-top">' +
+            '<td data-label="Trade" class="py-1.5 pr-2"><input data-field="workerType" type="text" placeholder="e.g. Carpenter" value="' + esc(row.workerType) + '" class="' + inputClass() + '" /></td>' +
+            '<td data-label="Hours" class="py-1.5 pr-2"><input data-field="hours" type="number" min="0" step="0.25" inputmode="decimal" placeholder="0" value="' + esc(row.hours) + '" class="' + inputClass() + '" /></td>' +
+            '<td data-label="£ / hour" class="py-1.5 pr-2"><input data-field="rate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="' + esc(ratePlaceholder) + '" value="' + esc(row.rate) + '" class="' + inputClass() + '" /></td>' +
+            '<td data-label="Line total" class="py-1.5 pr-2 text-right"><span data-line class="inline-flex h-12 items-center justify-end font-semibold">' + money(laborLineTotal(row)) + '</span></td>' +
+            '<td class="py-1.5">' + deleteBtn() + '</td></tr>';
+        }).join('');
+      }
+
+      function renderPlant() {
+        els.plant.innerHTML = state.plant.map(function (row) {
+          return '<tr data-row-id="' + row.id + '" data-kind="plant" class="align-top">' +
+            '<td data-label="Kit" class="py-1.5 pr-2"><input data-field="name" type="text" placeholder="e.g. SDS drill" value="' + esc(row.name) + '" class="' + inputClass() + '" /></td>' +
+            '<td data-label="Days" class="py-1.5 pr-2"><input data-field="days" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0" value="' + esc(row.days) + '" class="' + inputClass() + '" /></td>' +
+            '<td data-label="Day rate £" class="py-1.5 pr-2"><input data-field="dayRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="' + esc(row.dayRate) + '" class="' + inputClass() + '" /></td>' +
+            '<td data-label="Line total" class="py-1.5 pr-2 text-right"><span data-line class="inline-flex h-12 items-center justify-end font-semibold">' + money(lineTotal(row.days, row.dayRate)) + '</span></td>' +
+            '<td class="py-1.5">' + deleteBtn() + '</td></tr>';
+        }).join('');
+      }
+
+      function renderOverheads() {
+        var works = worksTotals().works;
+        els.overheads.innerHTML = state.overheads.map(function (row) {
+          return '<tr data-row-id="' + row.id + '" data-kind="overheads" class="align-top">' +
+            '<td data-label="Name" class="py-1.5 pr-2"><input data-field="name" type="text" placeholder="e.g. Insurance" value="' + esc(row.name) + '" class="' + inputClass() + '" /></td>' +
+            '<td data-label="Type" class="py-1.5 pr-2"><select data-field="type" class="' + inputClass() + '">' +
+              '<option value="fixed"' + (row.type === 'fixed' ? ' selected' : '') + '>Fixed £</option>' +
+              '<option value="percent"' + (row.type === 'percent' ? ' selected' : '') + '>% of works</option>' +
+            '</select></td>' +
+            '<td data-label="Amount" class="py-1.5 pr-2"><input data-field="value" type="number" min="0" step="0.01" inputmode="decimal" placeholder="' + (row.type === 'percent' ? 'e.g. 3' : 'e.g. 25.00') + '" value="' + esc(row.value) + '" class="' + inputClass() + '" /></td>' +
+            '<td data-label="This job" class="py-1.5 pr-2 text-right"><span data-line class="inline-flex h-12 items-center justify-end font-semibold">' + money(overheadAmount(row, works)) + '</span></td>' +
+            '<td class="py-1.5">' + deleteBtn() + '</td></tr>';
+        }).join('');
+      }
+
+      function stockItems() {
+        if (!Array.isArray(profile.stock)) profile.stock = [];
+        return profile.stock;
+      }
+
+      function stockById(id) {
+        return stockItems().find(function (item) { return item.id === id; });
+      }
+
+      function stockCountLabel(item) {
+        if (item.qty === '' || item.qty == null) return 'No count set';
+        var n = num(item.qty);
+        if (n <= 0) return 'None left';
+        return n + ' in stock';
+      }
+
+      function renderStockList() {
+        var list = document.getElementById('stock-list');
+        if (!list) return;
+        var items = stockItems();
+        if (!items.length) {
+          list.innerHTML = '<p class="rounded-xl border border-dashed border-royal-200 bg-royal-50 px-4 py-3 text-sm text-royal-700/80">No materials yet. Add plasterboard, screws, pipe — whatever you keep on the van.</p>';
+          return;
+        }
+        list.innerHTML = items.map(function (item) {
+          return '<div data-stock-id="' + item.id + '" class="rounded-xl border border-royal-200 bg-royal-50 p-3">' +
+            '<label class="block text-sm font-semibold text-royal-800">Material' +
+              '<input data-stock-field="name" type="text" placeholder="e.g. Plasterboard" value="' + esc(item.name) + '" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-white px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />' +
+            '</label>' +
+            '<div class="mt-2 grid grid-cols-2 gap-2">' +
+              '<label class="block text-sm font-semibold text-royal-800">You pay (£)' +
+                '<input data-stock-field="unitPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="' + esc(item.unitPrice) + '" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-white px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />' +
+              '</label>' +
+              '<label class="block text-sm font-semibold text-royal-800">In stock' +
+                '<input data-stock-field="qty" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 20" value="' + esc(item.qty) + '" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-white px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />' +
+              '</label>' +
+            '</div>' +
+            '<button type="button" data-delete-stock class="mt-2 h-11 w-full rounded-xl text-sm font-bold text-red-800 hover:bg-red-50 sm:w-auto sm:px-4">Remove</button>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderStockPicker() {
+        var box = document.getElementById('stock-picker-list');
+        if (!box) return;
+        var searchEl = document.getElementById('stock-search');
+        var q = (searchEl && searchEl.value ? searchEl.value : '').trim().toLowerCase();
+        var items = stockItems().filter(function (item) {
+          if (!q) return true;
+          return String(item.name || '').toLowerCase().indexOf(q) !== -1;
+        });
+        if (!stockItems().length) {
+          box.innerHTML = '<p class="rounded-xl border border-dashed border-royal-200 bg-royal-50 px-4 py-3 text-sm text-royal-700/80">No stock list yet. Tap Edit stock to add the materials you use a lot.</p>';
+          return;
+        }
+        if (!items.length) {
+          box.innerHTML = '<p class="rounded-xl border border-dashed border-royal-200 bg-royal-50 px-4 py-3 text-sm text-royal-700/80">Nothing matches that search.</p>';
+          return;
+        }
+        box.innerHTML = items.map(function (item) {
+          var low = item.qty !== '' && item.qty != null && num(item.qty) <= 0;
+          return '<div data-pick-stock="' + item.id + '" class="mb-3 rounded-xl border border-royal-200 bg-royal-50 p-3">' +
+            '<p class="font-display text-sm font-bold text-royal-800">' + (esc(item.name) || 'Unnamed material') + '</p>' +
+            '<p class="mt-0.5 text-xs font-medium text-royal-700/80">' + money(item.unitPrice) + ' each · ' + stockCountLabel(item) + '</p>' +
+            '<div class="mt-2 flex items-end gap-2">' +
+              '<label class="min-w-0 flex-1 text-sm font-semibold text-royal-800">Qty' +
+                '<input data-stock-qty type="number" min="0" step="0.01" inputmode="decimal" value="1" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-white px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />' +
+              '</label>' +
+              '<button type="button" data-use-stock="' + item.id + '" class="h-12 shrink-0 rounded-xl px-4 text-sm font-extrabold ' +
+                (low ? 'border-2 border-royal-200 bg-white text-royal-800' : 'bg-gold-500 text-royal-950 hover:bg-gold-400') + '">Add to job</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function openStockPicker() {
+        document.getElementById('stock-search').value = '';
+        renderStockPicker();
+        document.getElementById('stock-modal').classList.remove('hidden');
+        document.getElementById('stock-search').focus();
+      }
+
+      function closeStockPicker() {
+        var modal = document.getElementById('stock-modal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function setStockJobHint(msg) {
+        var el = document.getElementById('stock-job-hint');
+        if (el) el.textContent = msg || '';
+      }
+
+      function assignStockToJob(id, qtyValue) {
+        var item = stockById(id);
+        if (!item) return;
+        var useQty = qtyValue === '' || qtyValue == null ? 1 : num(qtyValue);
+        if (useQty <= 0) useQty = 1;
+        var blank = state.materials.find(function (r) {
+          return !String(r.name || '').trim() && !num(r.qty) && !num(r.unitPrice);
+        });
+        var line = blank || { id: uid(), name: '', qty: '', unitPrice: '' };
+        line.name = item.name;
+        line.qty = useQty;
+        line.unitPrice = item.unitPrice;
+        if (!blank) state.materials.push(line);
+        var hint = 'Added ' + useQty + ' × ' + (item.name || 'material') + ' to this job.';
+        if (item.qty !== '' && item.qty != null) {
+          var have = num(item.qty);
+          if (useQty > have) {
+            hint += have > 0
+              ? ' Used the ' + have + ' in stock. Stock is now 0 — buy the rest.'
+              : ' None were in stock. Add a count in My company when you next buy some.';
+            item.qty = 0;
+          } else {
+            item.qty = Math.round((have - useQty) * 1000) / 1000;
+            hint += ' ' + stockCountLabel(item) + ' now.';
+          }
+        } else {
+          hint += ' No stock count was set, so nothing was taken off inventory.';
+        }
+        var card = document.querySelector('[data-section="materials"]');
+        if (card) {
+          card.classList.add('is-open');
+          var toggle = card.querySelector('.section-toggle');
+          if (toggle) toggle.setAttribute('aria-expanded', 'true');
+        }
+        persistProfile();
+        renderMaterials();
+        renderStockList();
+        updateSummary();
+        persistJobSoon();
+        closeStockPicker();
+        setStockJobHint(hint);
+      }
+
+      function esc(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;');
+      }
+
+      function syncHeaderFields() {
+        els.client.value = state.client;
+        els.ref.value = state.ref;
+        els.address.value = state.address;
+        els.date.value = state.date || todayISO();
+        els.lead.value = state.leadTimeValue === '' || state.leadTimeValue == null ? '' : state.leadTimeValue;
+        els.leadUnit.value = state.leadTimeUnit || 'weeks';
+        els.miles.value = state.travel.miles;
+        els.trate.value = state.travel.rate;
+        els.fees.value = state.travel.fees;
+        if (els.extraTitle) els.extraTitle.value = state.extraTitle || '';
+        updateCompanyBanner();
+        syncJobChrome();
+      }
+
+      function companyName() {
+        return (profile.companyName || profile.tradingAs || '').trim();
+      }
+
+      function updateCompanyBanner() {
+        var name = companyName();
+        var bits = [];
+        if (name) bits.push(name);
+        if (profile.phone) bits.push(profile.phone);
+        if (profile.email) bits.push(profile.email);
+        els.banner.textContent = bits.length
+          ? 'On the PDF: ' + bits.join(' · ')
+          : 'Add your company details so they show on the quote.';
+      }
+
+      function syncProfileFields() {
+        els.pCompany.value = profile.companyName;
+        els.pTrading.value = profile.tradingAs;
+        els.pContact.value = profile.contactName;
+        els.pAddress.value = profile.address;
+        els.pPhone.value = profile.phone;
+        els.pEmail.value = profile.email;
+        els.pWebsite.value = profile.website;
+        els.pVat.value = profile.vatNumber;
+        syncVatToggle();
+        els.pNumber.value = profile.companyNumber;
+        els.pPayment.value = profile.paymentTerms;
+        els.pMargin.value = profile.materialsMargin === '' || profile.materialsMargin == null ? '' : profile.materialsMargin;
+        els.pLabourRate.value = profile.labourRate === '' || profile.labourRate == null ? '' : profile.labourRate;
+        els.pOverheadName.value = profile.overheadName || '';
+        els.pOverheadType.value = profile.overheadType === 'percent' ? 'percent' : 'fixed';
+        els.pOverheadValue.value = profile.overheadValue === '' || profile.overheadValue == null ? '' : profile.overheadValue;
+        els.pOverheadValue.placeholder = els.pOverheadType.value === 'percent' ? 'e.g. 8' : 'e.g. 50.00';
+        els.pLead.value = profile.leadTimeValue === '' || profile.leadTimeValue == null ? '' : profile.leadTimeValue;
+        els.pLeadUnit.value = profile.leadTimeUnit || 'weeks';
+        els.pTerms.value = profile.terms;
+        updateRateHints();
+        syncBankFields();
+        renderStockList();
+      }
+
+      function updateRateHints() {
+        var margin = materialsMarginPct();
+        var materialsHint = document.getElementById('materials-hint');
+        var laborHint = document.getElementById('labor-hint');
+        if (materialsHint) {
+          materialsHint.textContent = margin
+            ? 'What you pay, plus ' + margin + '% markup'
+            : 'What you pay. Set a markup in My company.';
+        }
+        if (laborHint) {
+          laborHint.textContent = num(profile.labourRate)
+            ? 'New lines start at ' + money(profile.labourRate) + ' an hour'
+            : 'Who worked, hours, and rate';
+        }
+        var ohHint = document.getElementById('overheads-hint');
+        if (ohHint) {
+          var ohType = profile.overheadType === 'percent' ? 'percent' : 'fixed';
+          var ohVal = profile.overheadValue;
+          if (ohVal !== '' && ohVal != null) {
+            ohHint.textContent = ohType === 'percent'
+              ? 'New lines start at ' + num(ohVal) + '% of the works'
+              : 'New lines start at ' + money(ohVal);
+          } else {
+            ohHint.textContent = 'Phone, insurance, wear and tear';
+          }
+        }
+      }
+
+      function persistProfile() {
+        try {
+          var safe = clone(profile);
+          delete safe.accountNumber;
+          delete safe.sortCode;
+          delete safe.bank;
+          delete safe.bankDetails;
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(safe));
+          els.profileStatus.textContent = 'Saved on this device';
+        } catch (err) {
+          els.profileStatus.textContent = 'Could not save on this device';
+        }
+        updateCompanyBanner();
+        updateRateHints();
+        updateSummary();
+      }
+
+      function setBankStatus(msg) {
+        var el = document.getElementById('bank-status');
+        if (el) el.textContent = msg || '';
+      }
+
+      function syncBankFields() {
+        var vault = readBankVault();
+        var locked = !!vault && !bankUnlocked;
+        document.getElementById('bank-locked').classList.toggle('hidden', !locked);
+        document.getElementById('bank-fields').classList.toggle('hidden', locked);
+        document.getElementById('btn-bank-save').classList.toggle('hidden', !!vault);
+        document.getElementById('btn-bank-lock').classList.toggle('hidden', !bankUnlocked);
+        document.getElementById('btn-bank-pin').classList.toggle('hidden', !bankUnlocked);
+        document.getElementById('btn-bank-remove').classList.toggle('hidden', !vault);
+        if (!locked) {
+          document.getElementById('p-bank-name').value = bank.accountName || '';
+          document.getElementById('p-bank-sort').value = formatSortCode(bank.sortCode);
+          document.getElementById('p-bank-acct').value = digitsOnly(bank.accountNumber);
+          document.getElementById('p-bank-note').value = bank.payRef || '';
+        }
+        if (!vault) setBankStatus('Not saved yet');
+        else if (bankUnlocked) setBankStatus('Unlocked in this tab');
+        else setBankStatus('Locked');
+      }
+
+      function lockBank() {
+        bank = emptyBank();
+        bankUnlocked = false;
+        bankPin = '';
+        syncBankFields();
+        setBankStatus('Locked');
+      }
+
+      function persistBankSoon() {
+        if (!bankUnlocked || !bankPin) return;
+        clearTimeout(bankSaveTimer);
+        bankSaveTimer = setTimeout(function () {
+          encryptBank(bankPin, bank).then(function (vault) {
+            writeBankVault(vault);
+            setBankStatus('Encrypted on this device');
+          }).catch(function () {
+            setBankStatus('Could not encrypt bank details');
+          });
+        }, 350);
+      }
+
+      function bankPayHtml(job, asHtml) {
+        if (!bankUnlocked || !bankHasContent()) return '';
+        var ref = (job && job.ref) ? job.ref : 'the job reference';
+        var lines = [];
+        if (bank.accountName) lines.push(['Account name', bank.accountName]);
+        if (bank.sortCode) lines.push(['Sort code', formatSortCode(bank.sortCode)]);
+        if (bank.accountNumber) lines.push(['Account number', digitsOnly(bank.accountNumber)]);
+        lines.push(['Payment reference', ref]);
+        if (bank.payRef) lines.push(['Note', bank.payRef]);
+        if (!asHtml) {
+          return lines.map(function (row) { return row[0] + ': ' + row[1]; }).join('\n');
+        }
+        return '<h2 style="margin:18px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Pay by bank transfer</h2>' +
+          '<table style="width:100%;border-collapse:collapse;font-size:11px;">' +
+          lines.map(function (row) {
+            return '<tr><td style="padding:5px 4px;width:38%;color:#154A93;font-weight:700;">' + esc(row[0]) +
+              '</td><td style="padding:5px 4px;">' + esc(row[1]) + '</td></tr>';
+          }).join('') + '</table>';
+      }
+
+      function customerBankHtml(job) {
+        if (!bankUnlocked || !bankHasContent()) return '';
+        var ref = (job && job.ref) ? job.ref : 'the job reference';
+        return '<p class="text-xs font-bold uppercase tracking-wide text-royal-700">Pay by bank transfer</p>' +
+          (bank.accountName ? '<p class="mt-2"><span class="font-semibold text-royal-800">Account name:</span> ' + esc(bank.accountName) + '</p>' : '') +
+          (bank.sortCode ? '<p class="mt-1"><span class="font-semibold text-royal-800">Sort code:</span> ' + esc(formatSortCode(bank.sortCode)) + '</p>' : '') +
+          (bank.accountNumber ? '<p class="mt-1"><span class="font-semibold text-royal-800">Account number:</span> ' + esc(digitsOnly(bank.accountNumber)) + '</p>' : '') +
+          '<p class="mt-1"><span class="font-semibold text-royal-800">Payment reference:</span> ' + esc(ref) + '</p>' +
+          (bank.payRef ? '<p class="mt-1 text-royal-700/80">' + esc(bank.payRef) + '</p>' : '');
+      }
+
+      function showPinError(msg) {
+        var el = document.getElementById('pin-error');
+        el.classList.toggle('hidden', !msg);
+        el.textContent = msg || '';
+      }
+
+      function closePinModal(ok) {
+        document.getElementById('pin-modal').classList.add('hidden');
+        document.getElementById('pin-current').value = '';
+        document.getElementById('pin-new').value = '';
+        document.getElementById('pin-confirm').value = '';
+        showPinError('');
+        var waiter = pinWait;
+        pinWait = null;
+        if (waiter) waiter.resolve(!!ok);
+      }
+
+      function openPinModal(mode) {
+        return new Promise(function (resolve) {
+          pinWait = { resolve: resolve, mode: mode };
+          var title = document.getElementById('pin-title');
+          var copy = document.getElementById('pin-copy');
+          var submit = document.getElementById('pin-submit');
+          var showCurrent = mode !== 'set';
+          var showNew = mode === 'set' || mode === 'change';
+          document.getElementById('pin-current-wrap').classList.toggle('hidden', !showCurrent);
+          document.getElementById('pin-new-wrap').classList.toggle('hidden', !showNew);
+          document.getElementById('pin-confirm-wrap').classList.toggle('hidden', !showNew);
+          if (mode === 'set') {
+            title.textContent = 'Set a PIN';
+            copy.textContent = 'Pick 4 numbers or more to lock your bank details on this phone.';
+            submit.textContent = 'Save with PIN';
+            document.getElementById('pin-current-wrap').classList.add('hidden');
+          } else if (mode === 'change') {
+            title.textContent = 'Change PIN';
+            copy.textContent = 'Type your old PIN, then a new one.';
+            submit.textContent = 'Update PIN';
+          } else if (mode === 'unlock-pdf') {
+            title.textContent = 'Unlock bank details for the quote';
+            copy.textContent = 'Type your PIN so your bank details can go on the PDF.';
+            submit.textContent = 'Unlock and continue';
+          } else {
+            title.textContent = 'Unlock bank details';
+            copy.textContent = 'Type your PIN to see or change your bank details.';
+            submit.textContent = 'Unlock';
+          }
+          document.getElementById('pin-modal').classList.remove('hidden');
+          showPinError('');
+          setTimeout(function () {
+            var first = showCurrent ? document.getElementById('pin-current') : document.getElementById('pin-new');
+            first.focus();
+          }, 50);
+        });
+      }
+
+      function validPin(pin) {
+        return /^\d{4,12}$/.test(String(pin || ''));
+      }
+
+      function applyUnlockedBank(details, pin) {
+        bank = Object.assign(emptyBank(), details || {});
+        bankUnlocked = true;
+        bankPin = pin;
+        syncBankFields();
+      }
+
+      function submitPinModal() {
+        if (!pinWait) return;
+        var mode = pinWait.mode;
+        var current = document.getElementById('pin-current').value;
+        var next = document.getElementById('pin-new').value;
+        var confirm = document.getElementById('pin-confirm').value;
+        var vault = readBankVault();
+
+        function fail(msg) { showPinError(msg); }
+
+        if (mode === 'set') {
+          if (!validPin(next)) return fail('Use 4 numbers or more.');
+          if (next !== confirm) return fail('PINs do not match.');
+          encryptBank(next, bank).then(function (saved) {
+            writeBankVault(saved);
+            applyUnlockedBank(bank, next);
+            setBankStatus('Encrypted on this device');
+            closePinModal(true);
+          }).catch(function () { fail('Could not encrypt bank details.'); });
+          return;
+        }
+
+        if (mode === 'change') {
+          if (!vault) return fail('No bank details saved.');
+          if (!validPin(current) || !validPin(next)) return fail('Use 4 numbers or more.');
+          if (next !== confirm) return fail('New PINs do not match.');
+          decryptBank(current, vault).then(function (details) {
+            return encryptBank(next, details).then(function (saved) {
+              writeBankVault(saved);
+              applyUnlockedBank(details, next);
+              setBankStatus('PIN updated');
+              closePinModal(true);
+            });
+          }).catch(function () { fail('Current PIN is incorrect.'); });
+          return;
+        }
+
+        if (!vault) return fail('No bank details saved.');
+        if (!validPin(current)) return fail('Enter your PIN.');
+        decryptBank(current, vault).then(function (details) {
+          applyUnlockedBank(details, current);
+          closePinModal(true);
+        }).catch(function () { fail('PIN is incorrect.'); });
+      }
+
+      function ensureBankUnlockedForPdf() {
+        if (!readBankVault() || bankUnlocked) return Promise.resolve(true);
+        return openPinModal('unlock-pdf');
+      }
+
+      function setView(view, opts) {
+        opts = opts || {};
+        closeStockPicker();
+        if (view === 'customer') {
+          document.body.dataset.view = 'customer';
+          window.scrollTo(0, 0);
+          return;
+        }
+        if (location.hash.indexOf('#accept/') === 0) {
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+        var page = view === 'profile' ? 'profile' : 'quote';
+        document.body.dataset.view = page;
+        var profileBtn = document.getElementById('btn-profile');
+        profileBtn.setAttribute('aria-label', page === 'profile' ? 'Back to quote' : 'My company');
+        profileBtn.setAttribute('title', page === 'profile' ? 'Back to quote' : 'My company');
+        profileBtn.setAttribute('aria-pressed', page === 'profile' ? 'true' : 'false');
+        if (page === 'profile') {
+          setProfileTab(opts.tab || 'company');
+          window.scrollTo(0, 0);
+        } else {
+          renderMaterials();
+          renderLabor();
+          updateSummary();
+          updateRateHints();
+          syncJobChrome();
+        }
+      }
+
+      function pdfButtonLabel() {
+        if (window.matchMedia('(max-width: 639px)').matches) return 'Get PDF';
+        return 'Download ' + docTitle() + ' PDF';
+      }
+
+      function setProfileTab(tab) {
+        tab = tab === 'stock' ? 'stock' : 'company';
+        var page = document.getElementById('profile-page');
+        var toggle = document.getElementById('profile-tabs');
+        if (page) page.dataset.tab = tab;
+        if (toggle) toggle.dataset.value = tab;
+        var buttons = toggle ? toggle.querySelectorAll('[data-profile-tab]') : [];
+        if (buttons[0]) {
+          buttons[0].classList.toggle('text-royal-950', tab === 'company');
+          buttons[0].classList.toggle('text-royal-700', tab !== 'company');
+          buttons[0].setAttribute('aria-selected', tab === 'company' ? 'true' : 'false');
+        }
+        if (buttons[1]) {
+          buttons[1].classList.toggle('text-royal-950', tab === 'stock');
+          buttons[1].classList.toggle('text-royal-700', tab !== 'stock');
+          buttons[1].setAttribute('aria-selected', tab === 'stock' ? 'true' : 'false');
+        }
+        var lead = document.getElementById('profile-lead');
+        if (lead) {
+          lead.textContent = tab === 'stock'
+            ? 'Materials you keep on the van or in the yard. Add them to a job from the quote.'
+            : 'Your name, prices, and terms go on every quote. Bank details are locked with a PIN.';
+        }
+        if (tab === 'stock') renderStockList();
+      }
+
+      function setDocType(type) {
+        state.docType = type === 'estimate' ? 'estimate' : 'quote';
+        els.toggle.dataset.value = state.docType;
+        var buttons = els.toggle.querySelectorAll('button');
+        buttons[0].classList.toggle('text-royal-950', state.docType === 'estimate');
+        buttons[0].classList.toggle('text-white', state.docType !== 'estimate');
+        buttons[1].classList.toggle('text-royal-950', state.docType === 'quote');
+        buttons[1].classList.toggle('text-white', state.docType !== 'quote');
+        els.pdfBtn.textContent = pdfButtonLabel();
+        updateSummary();
+        persistJobSoon();
+      }
+
+      function syncVatToggle() {
+        var on = !!(profile && profile.vatRegistered);
+        var el = els.vatToggle;
+        if (!el) return;
+        el.dataset.value = on ? 'on' : 'off';
+        var buttons = el.querySelectorAll('button');
+        if (buttons[0]) {
+          buttons[0].classList.toggle('text-royal-950', !on);
+          buttons[0].classList.toggle('text-royal-700', on);
+        }
+        if (buttons[1]) {
+          buttons[1].classList.toggle('text-royal-950', on);
+          buttons[1].classList.toggle('text-royal-700', !on);
+        }
+        var wrap = document.getElementById('vat-number-wrap');
+        if (wrap) wrap.classList.toggle('hidden', !on);
+      }
+
+      function setVatRegistered(on) {
+        profile.vatRegistered = !!on;
+        var rate = profileVatRate();
+        state.taxRate = rate;
+        jobs.forEach(function (j) { j.taxRate = rate; });
+        persistJobs();
+        syncVatToggle();
+        persistProfile();
+        persistJobSoon();
+      }
+
+      function updateSummary() {
+        var t = compute();
+        document.querySelector('[data-sub="materials"]').textContent = money(t.materials);
+        document.querySelector('[data-sub="labor"]').textContent = money(t.labor);
+        document.querySelector('[data-sub="travel"]').textContent = money(t.travel);
+        document.querySelector('[data-sub="plant"]').textContent = money(t.plant);
+        document.querySelector('[data-sub="overheads"]').textContent = money(t.overheads);
+        document.getElementById('sum-title').textContent = docTitle();
+        document.getElementById('sum-works').textContent = money(t.works);
+        document.getElementById('sum-oh').textContent = money(t.overheads);
+        document.getElementById('sum-net').textContent = money(t.net);
+        document.getElementById('sum-tax-label').textContent = t.taxRate ? 'VAT' : 'No VAT';
+        document.getElementById('sum-tax-rate').textContent = t.taxRate ? '(' + t.taxRate + '%)' : '';
+        document.getElementById('sum-tax').textContent = money(t.tax);
+
+        var extrasBlock = document.getElementById('sum-extras-block');
+        var parentId = state.kind === 'extra' ? state.parentId : state.id;
+        var xt = extrasTotals(parentId);
+        var showCombined = state.kind !== 'extra' && xt.count > 0;
+        extrasBlock.classList.toggle('hidden', !showCombined);
+        if (showCombined) {
+          document.getElementById('sum-doc').textContent = money(t.grand);
+          document.getElementById('sum-accepted-extras').textContent = money(xt.accepted);
+          document.getElementById('sum-pending-extras').textContent = money(xt.pending);
+          document.getElementById('sum-pending-row').classList.toggle('hidden', !xt.pending);
+          document.getElementById('sum-grand').textContent = money(t.grand + xt.accepted);
+        } else {
+          document.getElementById('sum-grand').textContent = money(t.grand);
+        }
+      }
+
+      function refreshOverheadApplied() {
+        var works = worksTotals().works;
+        state.overheads.forEach(function (row) {
+          var tr = els.overheads.querySelector('[data-row-id="' + row.id + '"]');
+          if (tr) tr.querySelector('[data-line]').textContent = money(overheadAmount(row, works));
+        });
+      }
+
+      function renderAll() {
+        renderMaterials();
+        renderLabor();
+        renderPlant();
+        renderOverheads();
+        syncHeaderFields();
+        setDocType(state.docType);
+        updateSummary();
+        renderTemplates();
+        renderSavedJobs();
+        renderExtrasList();
+        syncJobChrome();
+        syncProfileFields();
+      }
+
+      function renderTemplates() {
+        els.templates.innerHTML = TEMPLATES.map(function (tpl) {
+          var on = activeTemplate === tpl.id;
+          return '<button type="button" data-template="' + tpl.id + '" class="min-w-[220px] rounded-xl border-2 p-3 text-left transition lg:min-w-0 ' +
+            (on ? 'border-gold-500 bg-gold-50' : 'border-royal-200 bg-royal-50 hover:border-royal-600') + '">' +
+            '<span class="font-display block text-sm font-bold text-royal-800">' + esc(tpl.name) + '</span>' +
+            '<span class="mt-1 block text-xs leading-snug text-royal-700/80">' + esc(tpl.blurb) + '</span></button>';
+        }).join('');
+      }
+
+      function statusLabel(statusOrJob, job) {
+        var rec = (statusOrJob && typeof statusOrJob === 'object') ? statusOrJob : job;
+        var status = rec && statusOrJob && typeof statusOrJob === 'object' ? rec.status : statusOrJob;
+        if (status === 'completed') return (rec && rec.paidAt) ? 'Completed · paid' : 'Completed';
+        return ({
+          draft: 'Not sent yet',
+          pending: 'Waiting for signature',
+          accepted: 'Signed',
+          paid: 'Paid',
+          declined: 'They said no'
+        })[status] || 'Not sent yet';
+      }
+
+      function statusClass(statusOrJob) {
+        var status = (statusOrJob && typeof statusOrJob === 'object') ? statusOrJob.status : statusOrJob;
+        return ({
+          draft: 'bg-royal-100 text-royal-800',
+          pending: 'bg-gold-100 text-royal-950',
+          accepted: 'bg-emerald-100 text-emerald-800',
+          paid: 'bg-emerald-200 text-emerald-900',
+          completed: 'bg-royal-800 text-gold-400',
+          declined: 'bg-red-100 text-red-800'
+        })[status] || 'bg-royal-100 text-royal-800';
+      }
+
+      function isAcceptedLike(job) {
+        var status = job && typeof job === 'object' ? job.status : job;
+        return status === 'accepted' || status === 'paid' || status === 'completed';
+      }
+
+      function isLocked() {
+        return isAcceptedLike(state);
+      }
+
+      function extraBadge(job) {
+        return '<span class="inline-flex h-6 items-center rounded-full px-2 text-[10px] font-bold uppercase tracking-wide ' +
+          statusClass(job) + '">' + esc(statusLabel(job)) + '</span>';
+      }
+
+      function syncJobChrome() {
+        var isExtra = state.kind === 'extra';
+        var parent = isExtra ? parentJob(state) : null;
+        document.body.dataset.locked = isLocked() ? 'true' : 'false';
+        document.getElementById('job-details-title').textContent = isExtra ? 'This extra work' : 'This job';
+        els.extraBanner.classList.toggle('hidden', !isExtra);
+        document.getElementById('extra-title-wrap').classList.toggle('hidden', !isExtra);
+        els.extrasSection.classList.toggle('hidden', isExtra);
+        var badge = document.getElementById('sign-status-badge');
+        badge.className = 'inline-flex h-8 items-center rounded-full px-3 text-xs font-bold ' + statusClass(state);
+        badge.textContent = statusLabel(state);
+        var note = '';
+        if (state.status === 'completed') {
+          note = 'Job completed' + (state.completedAt ? ' ' + formatWhen(state.completedAt) : '') + '.';
+          if (state.paidAt) note += ' Paid in full' + (state.paidAt ? ' ' + formatWhen(state.paidAt) : '') + '.';
+          else note += ' Not marked as paid yet.';
+        } else if (state.status === 'paid') {
+          note = 'Paid in full' + (state.paidAt ? ' ' + formatWhen(state.paidAt) : '') + '. Mark completed when the work is finished.';
+        } else if (state.status === 'accepted' && state.signature && state.signature.signedAt) {
+          note = 'Signed by ' + (state.signature.signerName || 'the customer') + ' at ' + formatWhen(state.signature.signedAt) + '.';
+        } else if (state.status === 'accepted' && state.acceptedAt) {
+          note = 'Marked as signed ' + formatWhen(state.acceptedAt) + '. Prices are locked.';
+        } else if (state.status === 'declined' && state.declinedAt) {
+          note = 'They said no ' + formatWhen(state.declinedAt) + '. Change it and send again if you want.';
+        } else if (state.status === 'pending') {
+          note = isExtra ? 'Waiting for them to sign this extra.' : 'Waiting for them to sign this quote.';
+        } else {
+          note = isExtra ? 'Not sent yet — send the link when the extra is priced.' : 'Not sent yet — send the link when the quote is ready.';
+        }
+        document.getElementById('sign-status-note').textContent = note;
+        document.getElementById('sign-actions-hint').textContent = isExtra
+          ? 'Text them the link. When they sign, this extra becomes part of the job.'
+          : 'Text them the link. When they sign, they accept the job and your terms.';
+        var lockedJob = isAcceptedLike(state);
+        document.getElementById('btn-send-accept').disabled = lockedJob;
+        var progress = document.getElementById('job-progress');
+        progress.classList.toggle('hidden', !lockedJob);
+        document.getElementById('btn-mark-paid').classList.toggle('hidden', !!(state.paidAt));
+        document.getElementById('btn-mark-completed').classList.toggle('hidden', state.status === 'completed');
+        document.getElementById('btn-paid-invoice').classList.toggle('hidden', !state.paidAt);
+        if (isExtra) {
+          document.getElementById('extra-parent-ref').textContent = parent ? (parent.ref || 'Untitled job') : '—';
+          document.getElementById('extra-parent-meta').textContent = parent
+            ? [parent.client, parent.address].filter(Boolean).join(' · ')
+            : 'Original job not found on this device.';
+        }
+        var preview = document.getElementById('sign-preview');
+        var hasSig = state.signature && state.signature.image;
+        preview.classList.toggle('hidden', !hasSig);
+        if (hasSig) {
+          document.getElementById('sign-preview-img').src = state.signature.image;
+          document.getElementById('sign-preview-meta').textContent =
+            (state.signature.signerName || 'Customer') + ' · ' + formatWhen(state.signature.signedAt) + ' · Terms accepted';
+        }
+        var textBtn = document.getElementById('btn-text-link');
+        textBtn.href = smsSignHref(state);
+        els.client.readOnly = isExtra;
+        els.address.readOnly = isExtra;
+      }
+
+      function formatWhen(iso) {
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function renderSavedJobs() {
+        var list = originals().filter(function (j) {
+          return jobHasContent(j) || j.id === state.id || (state.parentId && j.id === state.parentId);
+        });
+        if (!list.length) {
+          els.savedJobs.innerHTML = '<p class="text-sm text-royal-700/80">No jobs yet. Fill in a job and it will show up here.</p>';
+          return;
+        }
+        els.savedJobs.innerHTML = list.map(function (job) {
+          var extras = extrasFor(job.id);
+          var on = state.id === job.id || state.parentId === job.id;
+          var extrasHtml = extras.map(function (ex) {
+            var onEx = state.id === ex.id;
+            return '<button type="button" data-open-job="' + esc(ex.id) + '" class="flex w-full items-start justify-between gap-2 rounded-lg px-2 py-1.5 text-left ' +
+              (onEx ? 'bg-gold-50' : 'hover:bg-royal-50') + '">' +
+              '<span class="min-w-0"><span class="block truncate text-xs font-semibold text-royal-800">' + esc(ex.ref || 'Extra') + '</span>' +
+              '<span class="block truncate text-[11px] text-royal-700/70">' + esc(ex.extraTitle || 'Extra work') + '</span></span>' +
+              extraBadge(ex) + '</button>';
+          }).join('');
+          return '<div class="rounded-xl border ' + (on ? 'border-gold-500 bg-gold-50/60' : 'border-royal-200 bg-royal-50') + ' p-2">' +
+            '<button type="button" data-open-job="' + esc(job.id) + '" class="flex w-full items-start justify-between gap-2 text-left">' +
+              '<span class="min-w-0"><span class="font-display block truncate text-sm font-bold text-royal-800">' + esc(jobLabel(job)) + '</span>' +
+              '<span class="block truncate text-xs text-royal-700/70">' + esc(job.client || job.address || 'Original job') + '</span></span>' +
+              (job.status && job.status !== 'draft' ? extraBadge(job) : '') +
+            '</button>' +
+            (extrasHtml ? '<div class="mt-1 space-y-0.5 border-t border-royal-200/80 pt-1">' + extrasHtml + '</div>' : '') +
+          '</div>';
+        }).join('');
+      }
+
+      function renderExtrasList() {
+        if (state.kind === 'extra') return;
+        var list = extrasFor(state.id);
+        if (!list.length) {
+          els.extrasList.innerHTML = '<p class="rounded-xl border border-dashed border-royal-200 bg-royal-50 px-4 py-3 text-sm text-royal-700/80">No extra work yet. If more work comes up on site, tap Add extra work. The customer must sign it before it is part of the job.</p>';
+          return;
+        }
+        els.extrasList.innerHTML = list.map(function (job) {
+          var t = computeFor(job);
+          return '<button type="button" data-open-job="' + esc(job.id) + '" class="flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border border-royal-200 bg-royal-50 p-3 text-left hover:border-gold-500">' +
+            '<span class="min-w-0"><span class="font-display block text-sm font-bold text-royal-800">' + esc(job.extraTitle || 'Extra work') + '</span>' +
+            '<span class="text-xs text-royal-700/70">' + esc(job.ref || '') + '</span></span>' +
+            '<span class="flex items-center gap-3"><span class="font-display text-sm font-bold text-royal-800">' + money(t.grand) + '</span>' + extraBadge(job) + '</span></button>';
+        }).join('');
+      }
+
+      function openJob(id) {
+        if (!id || id === state.id) {
+          setView('quote');
+          return;
+        }
+        upsertJob(state);
+        var job = jobById(id);
+        if (!job) return;
+        state = clone(job);
+        activeTemplate = '';
+        setView('quote');
+        renderAll();
+      }
+
+      function addExtraWorks() {
+        upsertJob(state);
+        var parent = state.kind === 'extra' ? (parentJob(state) || state) : state;
+        if (parent.kind === 'extra') parent = rootJob(parent) || parent;
+        var extra = emptyJob();
+        extra.kind = 'extra';
+        extra.parentId = parent.id;
+        extra.client = parent.client;
+        extra.address = parent.address;
+        extra.taxRate = profileVatRate();
+        extra.docType = 'quote';
+        extra.ref = nextExtraRef(parent);
+        extra.status = 'draft';
+        extra.extraTitle = '';
+        extra.leadTimeValue = '';
+        extra.overheads = [{ id: uid(), name: '', type: 'fixed', value: '' }];
+        extra.plant = [blankPlant()];
+        upsertJob(extra);
+        state = extra;
+        activeTemplate = '';
+        setView('quote');
+        renderAll();
+        if (els.extraTitle) els.extraTitle.focus();
+      }
+
+      function customerLink(job) {
+        return location.href.split('#')[0] + '#accept/' + job.id;
+      }
+
+      function smsSignHref(job) {
+        var who = companyName() || 'us';
+        var what = job.kind === 'extra' ? 'additional works' : 'your quote';
+        var body = 'Please sign to accept ' + what + ' from ' + who + ': ' + customerLink(job);
+        var sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?';
+        return 'sms:' + sep + 'body=' + encodeURIComponent(body);
+      }
+
+      function setJobStatus(status, extras) {
+        extras = extras || {};
+        var now = new Date().toISOString();
+        if (status === 'accepted') {
+          state.status = 'accepted';
+          state.acceptedAt = extras.acceptedAt || now;
+          state.declinedAt = '';
+          if (extras.signature) state.signature = extras.signature;
+        } else if (status === 'paid') {
+          if (!state.acceptedAt) state.acceptedAt = now;
+          state.paidAt = now;
+          state.declinedAt = '';
+          if (state.status !== 'completed') state.status = 'paid';
+        } else if (status === 'completed') {
+          if (!state.acceptedAt) state.acceptedAt = now;
+          state.completedAt = now;
+          state.declinedAt = '';
+          state.status = 'completed';
+        } else if (status === 'declined') {
+          state.status = 'declined';
+          state.declinedAt = now;
+          state.acceptedAt = '';
+          state.paidAt = '';
+          state.completedAt = '';
+          state.signature = null;
+        } else {
+          state.status = status;
+          state.acceptedAt = '';
+          state.declinedAt = '';
+          state.paidAt = '';
+          state.completedAt = '';
+          if (status === 'pending') state.signature = null;
+        }
+        upsertJob(state);
+        syncJobChrome();
+        renderSavedJobs();
+        renderExtrasList();
+        updateSummary();
+      }
+
+      function copyCustomerLink() {
+        var link = customerLink(state);
+        var btn = document.getElementById('btn-copy-link');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).then(function () {
+            btn.textContent = 'Copied';
+            setTimeout(function () { btn.textContent = 'Copy the link'; }, 1600);
+          }).catch(function () {
+            window.prompt('Copy this sign link', link);
+          });
+        } else {
+          window.prompt('Copy this sign link', link);
+        }
+      }
+
+      var signPad = {
+        canvas: null,
+        ctx: null,
+        drawing: false,
+        dirty: false,
+        last: null,
+        bound: false,
+        bind: function () {
+          if (this.bound) return;
+          var self = this;
+          this.canvas = document.getElementById('sign-pad');
+          this.ctx = this.canvas.getContext('2d');
+          this.bound = true;
+          this.canvas.addEventListener('pointerdown', function (e) {
+            e.preventDefault();
+            self.canvas.setPointerCapture(e.pointerId);
+            self.drawing = true;
+            self.last = self.pos(e);
+          });
+          this.canvas.addEventListener('pointermove', function (e) {
+            if (!self.drawing) return;
+            e.preventDefault();
+            var p = self.pos(e);
+            self.ctx.beginPath();
+            self.ctx.moveTo(self.last.x, self.last.y);
+            self.ctx.lineTo(p.x, p.y);
+            self.ctx.stroke();
+            self.last = p;
+            self.dirty = true;
+          });
+          function end(e) {
+            if (!self.drawing) return;
+            self.drawing = false;
+            try { self.canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+          }
+          this.canvas.addEventListener('pointerup', end);
+          this.canvas.addEventListener('pointercancel', end);
+        },
+        pos: function (e) {
+          var r = this.canvas.getBoundingClientRect();
+          return {
+            x: (e.clientX - r.left) * (this.canvas.width / Math.max(r.width, 1)),
+            y: (e.clientY - r.top) * (this.canvas.height / Math.max(r.height, 1))
+          };
+        },
+        resize: function () {
+          var ratio = Math.max(window.devicePixelRatio || 1, 2);
+          var cssW = Math.max(this.canvas.clientWidth || 320, 220);
+          var cssH = Math.max(this.canvas.clientHeight || 160, 120);
+          this.canvas.width = Math.floor(cssW * ratio);
+          this.canvas.height = Math.floor(cssH * ratio);
+          this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+          this.ctx.scale(ratio, ratio);
+          this.ctx.lineWidth = 2.4;
+          this.ctx.lineCap = 'round';
+          this.ctx.lineJoin = 'round';
+          this.ctx.strokeStyle = '#082A64';
+          this.dirty = false;
+        },
+        clear: function () {
+          this.ctx.save();
+          this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          this.ctx.restore();
+          this.dirty = false;
+        },
+        toDataUrl: function () {
+          return this.canvas.toDataURL('image/png');
+        }
+      };
+
+      function lineSummaryHtml(job) {
+        var parts = [];
+        (job.materials || []).filter(function (r) { return r.name; }).forEach(function (r) {
+          parts.push('<tr><td class="py-1 pr-3">' + esc(r.name) + '</td><td class="py-1 text-right">' + money(materialLineTotal(r)) + '</td></tr>');
+        });
+        (job.labor || []).filter(function (r) { return r.workerType; }).forEach(function (r) {
+          parts.push('<tr><td class="py-1 pr-3">' + esc(r.workerType) + ' labour</td><td class="py-1 text-right">' + money(laborLineTotal(r)) + '</td></tr>');
+        });
+        if (job.travel && (num(job.travel.miles) || num(job.travel.fees))) {
+          parts.push('<tr><td class="py-1 pr-3">Travel</td><td class="py-1 text-right">' + money(worksTotalsFor(job).travel) + '</td></tr>');
+        }
+        (job.plant || []).filter(function (r) { return r.name; }).forEach(function (r) {
+          parts.push('<tr><td class="py-1 pr-3">' + esc(r.name) + '</td><td class="py-1 text-right">' + money(lineTotal(r.days, r.dayRate)) + '</td></tr>');
+        });
+        if (!parts.length) parts.push('<tr><td class="py-1 text-royal-700/70">No priced lines yet.</td><td></td></tr>');
+        return '<table class="w-full">' + parts.join('') + '</table>';
+      }
+
+      function docLabelFor(job) {
+        if (job.kind === 'extra') return 'additional works order';
+        return job.docType === 'estimate' ? 'estimate' : 'quote';
+      }
+
+      function showSignError(msg) {
+        var el = document.getElementById('cust-sign-error');
+        el.classList.toggle('hidden', !msg);
+        el.textContent = msg || '';
+      }
+
+      function openCustomerView(id) {
+        var job = id === state.id ? state : jobById(id);
+        if (!job) return;
+        upsertJob(state);
+        customerJobId = job.id;
+        var parent = parentJob(job);
+        var isExtra = job.kind === 'extra';
+        var title = isExtra ? (job.extraTitle || 'Extra work') : (job.docType === 'estimate' ? 'Estimate' : 'Quote');
+        document.getElementById('cust-kicker').textContent = 'Sign to accept';
+        document.getElementById('cust-title').textContent = title;
+        document.getElementById('cust-company').textContent = companyName() ? 'From ' + companyName() : '';
+        document.getElementById('cust-parent-row').classList.toggle('hidden', !isExtra);
+        document.getElementById('cust-parent').textContent = parent ? ((parent.ref || 'Untitled job') + (parent.client ? ' — ' + parent.client : '')) : 'Original job';
+        document.getElementById('cust-client').textContent = job.client || (parent && parent.client) || '—';
+        document.getElementById('cust-address').textContent = job.address || (parent && parent.address) || '—';
+        document.getElementById('cust-extra-ref').textContent = (job.ref || (isExtra ? 'Extra' : 'Unreferenced')) + ' · ' + statusLabel(job);
+        document.getElementById('cust-desc').textContent = isExtra
+          ? (job.extraTitle || 'Extra works linked to the original job.')
+          : '';
+        document.getElementById('cust-desc').classList.toggle('hidden', !isExtra);
+        document.getElementById('cust-lines').innerHTML = lineSummaryHtml(job);
+        document.getElementById('cust-grand').textContent = money(computeFor(job).grand);
+        document.getElementById('cust-amount-label').textContent = isExtra ? 'Amount to accept' : 'Quote total';
+        document.getElementById('cust-help').textContent = isExtra
+          ? 'Sign to agree to this extra and the terms. It then becomes part of the main job.'
+          : 'Sign to accept this ' + docLabelFor(job) + ' and the terms and conditions. A time stamp is stored with your signature.';
+        var bankBox = document.getElementById('cust-bank');
+        var bankInner = customerBankHtml(job);
+        bankBox.classList.toggle('hidden', !bankInner);
+        bankBox.innerHTML = bankInner;
+        document.getElementById('cust-terms').textContent = profile.terms || 'No terms have been added yet.';
+        document.getElementById('cust-terms-label').textContent = 'I have read and accept the terms and conditions, and I accept this ' + docLabelFor(job) + '.';
+        document.getElementById('cust-terms-check').checked = false;
+        document.getElementById('cust-signer').value = '';
+        showSignError('');
+
+        var decided = isAcceptedLike(job) || job.status === 'declined';
+        var signed = !!(job.signature && job.signature.image);
+        document.getElementById('cust-sign-form').classList.toggle('hidden', decided);
+        document.getElementById('btn-cust-sign').classList.toggle('hidden', decided);
+        document.getElementById('btn-cust-decline').classList.toggle('hidden', decided);
+        document.getElementById('cust-signed').classList.toggle('hidden', !signed);
+        if (signed) {
+          document.getElementById('cust-signed-img').src = job.signature.image;
+          document.getElementById('cust-signed-meta').textContent =
+            (job.signature.signerName || 'Customer') + ' signed on ' + formatWhen(job.signature.signedAt) + '. Terms and conditions accepted.';
+        }
+        var result = document.getElementById('cust-result');
+        result.classList.toggle('hidden', !decided);
+        if (isAcceptedLike(job)) {
+          result.className = 'mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800';
+          result.textContent = isExtra
+            ? 'These additional works were accepted' + (job.acceptedAt ? ' on ' + formatWhen(job.acceptedAt) : '') + ' and are now linked to the original job.'
+            : 'This ' + docLabelFor(job) + ' was accepted' + (job.acceptedAt ? ' on ' + formatWhen(job.acceptedAt) : '') + '.';
+        } else if (job.status === 'declined') {
+          result.className = 'mt-4 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-800';
+          result.textContent = isExtra
+            ? 'These additional works were declined. The original job is unchanged.'
+            : 'This ' + docLabelFor(job) + ' was declined.';
+        }
+        setView('customer');
+        signPad.bind();
+        requestAnimationFrame(function () {
+          signPad.resize();
+          signPad.clear();
+        });
+      }
+
+      function submitCustomerSignature() {
+        var job = customerJobId === state.id ? state : jobById(customerJobId);
+        if (!job) return;
+        var name = String(document.getElementById('cust-signer').value || '').trim();
+        var termsOk = document.getElementById('cust-terms-check').checked;
+        if (!name) {
+          showSignError('Please type your full name.');
+          document.getElementById('cust-signer').focus();
+          return;
+        }
+        if (!termsOk) {
+          showSignError('Please tick to accept the terms and conditions.');
+          return;
+        }
+        if (!signPad.dirty) {
+          showSignError('Please sign in the box.');
+          return;
+        }
+        var signedAt = new Date().toISOString();
+        var signature = {
+          image: signPad.toDataUrl(),
+          signedAt: signedAt,
+          signerName: name,
+          termsAccepted: true,
+          termsText: profile.terms || ''
+        };
+        job.status = 'accepted';
+        job.acceptedAt = signedAt;
+        job.declinedAt = '';
+        job.signature = signature;
+        upsertJob(job);
+        if (state.id === job.id) state = clone(job);
+        openCustomerView(job.id);
+      }
+
+      function decideCustomer(status) {
+        var job = customerJobId === state.id ? state : jobById(customerJobId);
+        if (!job) return;
+        job.status = status;
+        if (status === 'accepted') {
+          job.acceptedAt = new Date().toISOString();
+          job.declinedAt = '';
+        } else {
+          job.declinedAt = new Date().toISOString();
+          job.acceptedAt = '';
+          job.signature = null;
+        }
+        upsertJob(job);
+        if (state.id === job.id) state = clone(job);
+        openCustomerView(job.id);
+      }
+
+      function loadTemplate(id) {
+        var tpl = TEMPLATES.find(function (t) { return t.id === id; });
+        if (!tpl) return;
+        var keepType = state.docType;
+        var keepDate = state.date || todayISO();
+        var keepId = state.id;
+        var keepParent = state.parentId;
+        var keepKind = state.kind;
+        var keepStatus = state.status;
+        var keepTitle = state.extraTitle;
+        var keepSig = state.signature;
+        var keepPaid = state.paidAt;
+        var keepCompleted = state.completedAt;
+        var keepRef = keepKind === 'extra' ? state.ref : '';
+        state = Object.assign(emptyJob(), clone(tpl.job));
+        state.id = keepId;
+        state.parentId = keepParent;
+        state.kind = keepKind;
+        state.status = keepStatus;
+        state.extraTitle = keepTitle;
+        state.signature = keepSig;
+        state.paidAt = keepPaid || '';
+        state.completedAt = keepCompleted || '';
+        state.materials = tpl.job.materials.map(function (r) { return Object.assign({}, r, { id: uid() }); });
+        state.labor = tpl.job.labor.map(function (r) { return Object.assign({}, r, { id: uid() }); });
+        state.plant = tpl.job.plant.map(function (r) { return Object.assign({}, r, { id: uid() }); });
+        state.overheads = tpl.job.overheads.map(function (r) { return Object.assign({}, r, { id: uid() }); });
+        state.docType = keepType;
+        state.date = keepDate;
+        state.taxRate = profileVatRate();
+        if (keepKind === 'extra') {
+          var parent = parentJob(state);
+          state.client = parent ? parent.client : state.client;
+          state.address = parent ? parent.address : state.address;
+          state.ref = keepRef || state.ref;
+        }
+        activeTemplate = id;
+        renderAll();
+        persistJobSoon();
+      }
+
+      function findRow(kind, id) {
+        return state[kind].find(function (r) { return r.id === id; });
+      }
+
+      function updateLineCell(tr, row) {
+        var kind = tr.dataset.kind;
+        var total = 0;
+        if (kind === 'materials') total = materialLineTotal(row);
+        if (kind === 'labor') total = laborLineTotal(row);
+        if (kind === 'plant') total = lineTotal(row.days, row.dayRate);
+        if (kind === 'overheads') total = overheadAmount(row, worksTotals().works);
+        var cell = tr.querySelector('[data-line]');
+        if (cell) cell.textContent = money(total);
+      }
+
+      function onWorkspaceInput(e) {
+        var t = e.target;
+        if (t.id === 'f-client') state.client = t.value;
+        else if (t.id === 'f-ref') state.ref = t.value;
+        else if (t.id === 'f-address') state.address = t.value;
+        else if (t.id === 'f-date') state.date = t.value;
+        else if (t.id === 'f-extra-title') state.extraTitle = t.value;
+        else if (t.id === 'f-lead') state.leadTimeValue = t.value === '' ? '' : num(t.value);
+        else if (t.id === 'f-lead-unit') state.leadTimeUnit = t.value;
+        else if (t.id === 't-miles') state.travel.miles = t.value;
+        else if (t.id === 't-rate') state.travel.rate = t.value;
+        else if (t.id === 't-fees') state.travel.fees = t.value;
+
+        var tr = t.closest('[data-row-id]');
+        if (tr && t.dataset.field) {
+          var row = findRow(tr.dataset.kind, tr.dataset.rowId);
+          if (row) {
+            row[t.dataset.field] = t.type === 'number' ? t.value : t.value;
+            updateLineCell(tr, row);
+          }
+        }
+
+        refreshOverheadApplied();
+        updateSummary();
+        persistJobSoon();
+      }
+
+      function onWorkspaceChange(e) {
+        var t = e.target;
+        if (t.id === 'f-lead-unit') {
+          state.leadTimeUnit = t.value;
+          persistJobSoon();
+          return;
+        }
+        var tr = t.closest('[data-row-id]');
+        if (tr && t.dataset.field === 'type') {
+          var row = findRow('overheads', tr.dataset.rowId);
+          if (row) {
+            row.type = t.value;
+            var valueInput = tr.querySelector('[data-field="value"]');
+            if (valueInput) valueInput.placeholder = row.type === 'percent' ? 'e.g. 3' : 'e.g. 25.00';
+            updateLineCell(tr, row);
+            updateSummary();
+            persistJobSoon();
+          }
+        }
+      }
+
+      function onWorkspaceClick(e) {
+        var add = e.target.closest('[data-add]');
+        if (add) {
+          var kind = add.dataset.add;
+          if (kind === 'stock') {
+            openStockPicker();
+            return;
+          }
+          if (kind === 'materials') state.materials.push(blankMaterial());
+          if (kind === 'labor') state.labor.push(blankLabor());
+          if (kind === 'plant') state.plant.push(blankPlant());
+          if (kind === 'overheads') state.overheads.push(blankOverhead());
+          if (kind === 'materials') renderMaterials();
+          if (kind === 'labor') renderLabor();
+          if (kind === 'plant') renderPlant();
+          if (kind === 'overheads') renderOverheads();
+          updateSummary();
+          persistJobSoon();
+          return;
+        }
+
+        var openJobBtn = e.target.closest('[data-open-job]');
+        if (openJobBtn) {
+          openJob(openJobBtn.dataset.openJob);
+          return;
+        }
+
+        var del = e.target.closest('[data-delete]');
+        if (del) {
+          var tr = del.closest('[data-row-id]');
+          var kind = tr.dataset.kind;
+          var id = tr.dataset.rowId;
+          state[kind] = state[kind].filter(function (r) { return r.id !== id; });
+          if (!state[kind].length) {
+            if (kind === 'materials') state.materials.push(blankMaterial());
+            if (kind === 'labor') state.labor.push(blankLabor());
+            if (kind === 'plant') state.plant.push(blankPlant());
+            if (kind === 'overheads') state.overheads.push(blankOverhead());
+          }
+          if (kind === 'materials') renderMaterials();
+          if (kind === 'labor') renderLabor();
+          if (kind === 'plant') renderPlant();
+          if (kind === 'overheads') renderOverheads();
+          updateSummary();
+          persistJobSoon();
+        }
+      }
+
+      function pdfRows(title, headers, rows) {
+        if (!rows.length) return '';
+        return '<h2 style="margin:16px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">' + title + '</h2>' +
+          '<table style="width:100%;border-collapse:collapse;font-size:11px;">' +
+          '<thead><tr>' + headers.map(function (h) {
+            return '<th style="text-align:' + (h.right ? 'right' : 'left') + ';padding:6px 4px;border-bottom:1px solid #c5d4ef;color:#154A93;">' + h.label + '</th>';
+          }).join('') + '</tr></thead><tbody>' +
+          rows.map(function (cells) {
+            return '<tr>' + cells.map(function (c, i) {
+              var right = headers[i] && headers[i].right;
+              return '<td style="padding:5px 4px;border-bottom:1px solid #eef2f8;text-align:' + (right ? 'right' : 'left') + ';">' + c + '</td>';
+            }).join('') + '</tr>';
+          }).join('') + '</tbody></table>';
+      }
+
+      function signaturePdfHtml(job) {
+        var link = customerLink(job);
+        var label = job.kind === 'extra' ? 'additional works' : (job.docType === 'estimate' ? 'estimate' : 'quote');
+        var html = '<h2 style="margin:18px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Customer acceptance</h2>';
+        if (isAcceptedLike(job) && job.signature && job.signature.image) {
+          return html +
+            '<div style="margin-top:8px;padding:10px 12px;border:1px solid #c5d4ef;border-radius:8px;">' +
+              '<img src="' + job.signature.image + '" alt="Signature" style="height:52px;max-width:240px;background:#fff;" />' +
+              '<div style="margin-top:6px;font-size:10px;color:#334155;">Signed by <strong>' + esc(job.signature.signerName || 'Customer') + '</strong> on ' +
+              esc(formatWhen(job.signature.signedAt)) + '.<br>Terms and conditions accepted. Time stamp: ' + esc(job.signature.signedAt) + '</div>' +
+            '</div>';
+        }
+        if (isAcceptedLike(job)) {
+          return html + '<div style="font-size:10px;color:#334155;">Accepted ' + esc(formatWhen(job.acceptedAt)) + ' (recorded without a signature).</div>';
+        }
+        if (job.status === 'declined') {
+          return html + '<div style="font-size:10px;color:#334155;">Declined ' + esc(formatWhen(job.declinedAt)) + '.</div>';
+        }
+        return html +
+          '<div style="margin-top:8px;padding:12px;background:#FFFBEA;border:1px solid #FFD60A;border-radius:8px;">' +
+            '<div style="font-size:11px;color:#082A64;margin-bottom:8px;">Tap below to sign and accept this ' + esc(label) + ' and the terms and conditions.</div>' +
+            '<a href="' + esc(link) + '" style="display:inline-block;background:#FFD60A;color:#082A64;padding:10px 16px;font-weight:800;text-decoration:none;border-radius:8px;font-size:12px;">Sign to accept</a>' +
+            '<div style="margin-top:8px;font-size:9px;color:#475569;word-break:break-all;">Or open: ' + esc(link) + '</div>' +
+          '</div>';
+      }
+
+      function buildPdfHtml(asInvoice) {
+        var t = compute();
+        var title = asInvoice ? 'Invoice' : docTitle();
+        var materialRows = state.materials.filter(function (r) { return r.name || num(r.qty) || num(r.unitPrice); }).map(function (r) {
+          return [esc(r.name) || '—', String(num(r.qty)), money(materialSellUnit(r.unitPrice)), money(materialLineTotal(r))];
+        });
+        var laborRows = state.labor.filter(function (r) { return r.workerType || num(r.hours) || labourRateFor(r); }).map(function (r) {
+          return [esc(r.workerType) || '—', String(num(r.hours)), money(labourRateFor(r)), money(laborLineTotal(r))];
+        });
+        var plantRows = state.plant.filter(function (r) { return r.name || num(r.days) || num(r.dayRate); }).map(function (r) {
+          return [esc(r.name) || '—', String(num(r.days)), money(r.dayRate), money(lineTotal(r.days, r.dayRate))];
+        });
+        var ohRows = state.overheads.filter(function (r) { return r.name || num(r.value); }).map(function (r) {
+          var label = r.type === 'percent' ? num(r.value) + '% of works' : money(r.value);
+          return [esc(r.name) || '—', label, money(overheadAmount(r, t.works))];
+        });
+        var dateLabel = state.date ? new Date(state.date + 'T00:00:00').toLocaleDateString('en-GB') : '';
+        var name = companyName() || 'Independent contractor';
+        var meta = [];
+        if (profile.tradingAs && profile.companyName) meta.push('T/A ' + profile.tradingAs);
+        if (profile.contactName) meta.push(profile.contactName);
+        if (profile.address) meta.push(profile.address);
+        if (profile.phone) meta.push(profile.phone);
+        if (profile.email) meta.push(profile.email);
+        if (profile.website) meta.push(profile.website);
+        if (profile.vatRegistered && profile.vatNumber) meta.push('VAT: ' + profile.vatNumber);
+        if (profile.companyNumber) meta.push('Company no: ' + profile.companyNumber);
+        var paymentHtml = profile.paymentTerms
+          ? esc(profile.paymentTerms).replace(/\n/g, '<br>')
+          : '';
+        var termsHtml = profile.terms
+          ? esc(profile.terms).replace(/\n/g, '<br>')
+          : '';
+        var parent = state.kind === 'extra' ? parentJob(state) : null;
+        var extraIntro = '';
+        if (state.kind === 'extra') {
+          extraIntro = '<div style="margin-top:12px;padding:10px 12px;background:#FFFBEA;border:1px solid #FFD60A;border-radius:8px;font-size:11px;">' +
+            '<strong>Additional works order</strong> linked to original job ' + esc((parent && parent.ref) || '—') +
+            (parent && parent.client ? ' (' + esc(parent.client) + ')' : '') + '.<br>' +
+            (state.extraTitle ? esc(state.extraTitle) + '<br>' : '') +
+            'Status: ' + esc(statusLabel(state)) +
+            (isAcceptedLike(state) ? ' — signed and now part of the original job.' : ' — not part of the original job until the customer signs.') +
+          '</div>';
+        }
+        var extrasPdf = '';
+        if (state.kind !== 'extra') {
+          var extraRows = extrasFor(state.id).map(function (ex) {
+            return [esc(ex.ref || 'Extra'), esc(ex.extraTitle || 'Additional works'), esc(statusLabel(ex)), money(computeFor(ex).grand)];
+          });
+          if (extraRows.length) {
+            extrasPdf = pdfRows('Additional works orders (linked to this job)', [
+              { label: 'Reference' }, { label: 'Description' }, { label: 'Status' }, { label: 'Amount', right: true }
+            ], extraRows);
+            var xt = extrasTotals(state.id);
+            extrasPdf += '<div style="margin-top:8px;font-size:11px;color:#334155;">Accepted extras ' + money(xt.accepted) +
+              ' · Awaiting customer ' + money(xt.pending) +
+              ' · Job total including accepted extras ' + money(t.grand + xt.accepted) + '</div>';
+          }
+        }
+
+        return '<div style="font-family:\'IBM Plex Sans\',Arial,sans-serif;color:#0f172a;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid #0B3D91;padding-bottom:12px;">' +
+            '<div><div style="font-size:20px;font-weight:800;color:#0B3D91;">' + esc(name) + '</div>' +
+              '<div style="margin-top:6px;font-size:11px;color:#334155;white-space:pre-line;line-height:1.45;">' + esc(meta.join('\n')) + '</div>' +
+            '</div>' +
+            '<div style="text-align:right;"><div style="font-size:22px;font-weight:800;color:#0B3D91;">' + title.toUpperCase() + '</div>' +
+              '<div style="font-size:11px;color:#475569;">' + esc(state.ref || 'Unreferenced job') + '<br>' + esc(dateLabel) + '</div></div>' +
+          '</div>' +
+          (asInvoice
+            ? '<div style="margin-top:12px;padding:12px;background:#ECFDF5;border:2px solid #059669;border-radius:8px;">' +
+                '<div style="font-size:18px;font-weight:800;color:#065F46;">PAID IN FULL</div>' +
+                '<div style="margin-top:4px;font-size:11px;color:#065F46;">' +
+                  (state.paidAt ? 'Paid ' + esc(formatWhen(state.paidAt)) + '. ' : '') +
+                  (state.completedAt ? 'Works completed ' + esc(formatWhen(state.completedAt)) + '. ' : '') +
+                  'Amount due ' + money(0) + '.' +
+                '</div></div>'
+            : '') +
+          extraIntro +
+          '<div style="margin-top:12px;font-size:12px;"><strong>Prepared for</strong><br>' +
+            esc(state.client || 'Client TBC') + '<br>' + esc(state.address || '') +
+            (leadTimeText(state.leadTimeValue, state.leadTimeUnit)
+              ? '<br><strong>Estimated lead time:</strong> ' + esc(leadTimeText(state.leadTimeValue, state.leadTimeUnit))
+              : '') +
+          '</div>' +
+          pdfRows('Materials', [{ label: 'Item' }, { label: 'Qty', right: true }, { label: 'Unit price', right: true }, { label: 'Line total', right: true }], materialRows) +
+          pdfRows('Labour', [{ label: 'Worker type' }, { label: 'Hours', right: true }, { label: 'Rate', right: true }, { label: 'Line total', right: true }], laborRows) +
+          '<h2 style="margin:16px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Travel</h2>' +
+          '<table style="width:100%;border-collapse:collapse;font-size:11px;"><tr>' +
+            '<td style="padding:5px 4px;">Mileage ' + num(state.travel.miles) + ' × ' + money(state.travel.rate) + '</td>' +
+            '<td style="padding:5px 4px;text-align:right;">' + money(num(state.travel.miles) * num(state.travel.rate)) + '</td></tr>' +
+            '<tr><td style="padding:5px 4px;">Parking / tolls</td><td style="padding:5px 4px;text-align:right;">' + money(state.travel.fees) + '</td></tr>' +
+            '<tr><td style="padding:5px 4px;font-weight:700;">Travel total</td><td style="padding:5px 4px;text-align:right;font-weight:700;">' + money(t.travel) + '</td></tr></table>' +
+          pdfRows('Plant & tool hire', [{ label: 'Equipment' }, { label: 'Days', right: true }, { label: 'Day rate', right: true }, { label: 'Line total', right: true }], plantRows) +
+          pdfRows('Running costs', [{ label: 'Expense' }, { label: 'Basis' }, { label: 'Applied', right: true }], ohRows) +
+          '<div style="margin-top:18px;padding:12px;background:#0B3D91;color:#fff;border-radius:8px;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Works subtotal</span><span>' + money(t.works) + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Overheads</span><span>' + money(t.overheads) + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Net</span><span>' + money(t.net) + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;"><span>' + (t.taxRate ? 'VAT (' + t.taxRate + '%)' : 'VAT not charged') + '</span><span>' + money(t.tax) + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid #FFD60A;padding-top:8px;">' +
+              '<span style="font-size:13px;font-weight:700;color:#FFD60A;">Grand total</span>' +
+              '<span style="font-size:22px;font-weight:800;color:#FFD60A;">' + money(t.grand) + '</span></div>' +
+            (asInvoice
+              ? '<div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px;"><span>Amount due</span><span>' + money(0) + '</span></div>'
+              : '') +
+          '</div>' +
+          extrasPdf +
+          (leadTimeText(state.leadTimeValue, state.leadTimeUnit)
+            ? '<h2 style="margin:18px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Lead time</h2>' +
+              '<div style="font-size:10px;line-height:1.45;color:#334155;">Works are estimated to start ' + esc(leadTimeText(state.leadTimeValue, state.leadTimeUnit)) + '.</div>'
+            : '') +
+          (asInvoice
+            ? '<h2 style="margin:18px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Payment</h2>' +
+              '<div style="font-size:10px;line-height:1.45;color:#334155;">This invoice has been paid in full. No further payment is due.</div>'
+            : (paymentHtml
+              ? '<h2 style="margin:18px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Payment terms</h2>' +
+                '<div style="font-size:10px;line-height:1.45;color:#334155;">' + paymentHtml + '</div>'
+              : '') +
+              bankPayHtml(state, true)) +
+          (termsHtml
+            ? '<h2 style="margin:18px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Terms and conditions</h2>' +
+              '<div style="font-size:9px;line-height:1.45;color:#334155;">' + termsHtml + '</div>'
+            : '') +
+          (asInvoice ? '' : signaturePdfHtml(state)) +
+          '<p style="margin-top:14px;font-size:9px;color:#64748b;">Prepared with BidBolt. ' +
+            (asInvoice ? 'This is a paid invoice for the works listed.' : 'Figures are a ' + title.toLowerCase() + ' and exclude items not listed.') +
+          '</p>' +
+        '</div>';
+      }
+
+      function printFallback(inner) {
+        var w = window.open('', '_blank');
+        if (!w) {
+          els.pdf.innerHTML = inner;
+          window.print();
+          return;
+        }
+        w.document.open();
+        w.document.write(
+          '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(docTitle()) + '</title>' +
+          '<style>body{margin:16mm;font-family:Arial,Helvetica,sans-serif;color:#0f172a;}@page{size:A4;margin:12mm;}</style>' +
+          '</head><body>' + inner + '</body></html>'
+        );
+        w.document.close();
+        w.focus();
+        setTimeout(function () { w.print(); }, 250);
+      }
+
+      function downloadPdf(asInvoice) {
+        ensureBankUnlockedForPdf().then(function () {
+          downloadPdfNow(!!asInvoice);
+        });
+      }
+
+      function downloadPdfNow(asInvoice) {
+        var kind = asInvoice ? 'Invoice' : docTitle();
+        var filename = 'BidBolt-' + kind + '-' + (state.ref || 'job') + '.pdf';
+        filename = filename.replace(/[^\w.\-]+/g, '_');
+        var inner = buildPdfHtml(asInvoice);
+        els.pdf.innerHTML = inner;
+
+        var activeBtn = asInvoice ? document.getElementById('btn-paid-invoice') : els.pdfBtn;
+        var restoreLabel = asInvoice ? 'Paid invoice PDF' : pdfButtonLabel();
+        if (activeBtn) {
+          activeBtn.disabled = true;
+          activeBtn.textContent = 'Making PDF…';
+        }
+
+        function restore() {
+          els.pdfBtn.disabled = false;
+          els.pdfBtn.textContent = pdfButtonLabel();
+          var inv = document.getElementById('btn-paid-invoice');
+          if (inv) {
+            inv.disabled = false;
+            inv.textContent = 'Paid invoice PDF';
+          }
+        }
+
+        if (!window.html2pdf) {
+          restore();
+          printFallback(inner);
+          return;
+        }
+
+        var iframe = document.createElement('iframe');
+        iframe.setAttribute('title', 'PDF capture');
+        iframe.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#ffffff;';
+        document.body.appendChild(iframe);
+
+        var doc = iframe.contentDocument;
+        doc.open();
+        doc.write(
+          '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+          '<style>html,body{margin:0;padding:0;background:#ffffff;color:#0f172a;}body{padding:24px;font-family:Arial,Helvetica,sans-serif;}</style>' +
+          '</head><body>' + inner + '</body></html>'
+        );
+        doc.close();
+
+        var cleaned = false;
+        function cleanup() {
+          if (cleaned) return;
+          cleaned = true;
+          iframe.remove();
+          restore();
+        }
+
+        setTimeout(function () {
+          var target = doc.body;
+          iframe.style.height = Math.max(1123, target.scrollHeight + 48) + 'px';
+          window.html2pdf().set({
+            margin: [10, 10, 10, 10],
+            filename: filename,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: {
+              scale: 2,
+              useCORS: true,
+              backgroundColor: '#ffffff',
+              scrollX: 0,
+              scrollY: 0,
+              windowWidth: 794,
+              windowHeight: target.scrollHeight + 48
+            },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['css', 'legacy'] }
+          }).from(target).save().then(function () {
+            cleanup();
+          }).catch(function () {
+            cleanup();
+            printFallback(inner);
+          });
+          setTimeout(cleanup, 20000);
+        }, 150);
+      }
+
+      document.getElementById('workspace').addEventListener('input', onWorkspaceInput);
+      document.getElementById('workspace').addEventListener('change', onWorkspaceChange);
+      document.getElementById('workspace').addEventListener('click', onWorkspaceClick);
+
+      document.getElementById('sum-toggle').addEventListener('click', function () {
+        if (window.matchMedia('(min-width: 1024px)').matches) return;
+        var card = document.getElementById('summary-card');
+        card.classList.toggle('is-collapsed');
+        var open = !card.classList.contains('is-collapsed');
+        document.body.dataset.sum = open ? 'open' : 'shut';
+        this.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+
+      document.querySelectorAll('.section-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var card = btn.parentElement;
+          card.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', card.classList.contains('is-open') ? 'true' : 'false');
+        });
+      });
+
+      els.toggle.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-doc]');
+        if (btn) setDocType(btn.dataset.doc);
+      });
+
+      els.vatToggle.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-vat]');
+        if (btn) setVatRegistered(btn.dataset.vat === 'on');
+      });
+
+      els.templates.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-template]');
+        if (btn) loadTemplate(btn.dataset.template);
+      });
+
+      document.getElementById('btn-new').addEventListener('click', function () {
+        upsertJob(state);
+        var keepType = state.docType;
+        state = emptyJob();
+        state.docType = keepType;
+        activeTemplate = '';
+        persistJobs();
+        renderAll();
+      });
+
+      els.pdfBtn.addEventListener('click', downloadPdf);
+
+      document.getElementById('btn-home').addEventListener('click', function () { setView('quote'); });
+      document.getElementById('btn-profile').addEventListener('click', function () {
+        if (document.body.dataset.view === 'customer') {
+          setView('quote');
+          return;
+        }
+        setView(document.body.dataset.view === 'profile' ? 'quote' : 'profile');
+      });
+      document.getElementById('btn-back-quote').addEventListener('click', function () { setView('quote'); });
+      document.getElementById('btn-add-extra').addEventListener('click', addExtraWorks);
+      document.getElementById('btn-back-parent').addEventListener('click', function () {
+        if (state.parentId) openJob(state.parentId);
+      });
+      document.getElementById('btn-send-accept').addEventListener('click', function () {
+        if (state.kind === 'extra' && !String(state.extraTitle || '').trim()) {
+          if (els.extraTitle) els.extraTitle.focus();
+          return;
+        }
+        setJobStatus('pending');
+        location.hash = 'accept/' + state.id;
+        openCustomerView(state.id);
+      });
+      document.getElementById('btn-preview-customer').addEventListener('click', function () {
+        if (state.status === 'draft') setJobStatus('pending');
+        location.hash = 'accept/' + state.id;
+        openCustomerView(state.id);
+      });
+      document.getElementById('btn-copy-link').addEventListener('click', function () {
+        if (state.status === 'draft') setJobStatus('pending');
+        copyCustomerLink();
+      });
+      document.getElementById('btn-text-link').addEventListener('click', function () {
+        if (state.status === 'draft') setJobStatus('pending');
+      });
+      document.getElementById('btn-record-accepted').addEventListener('click', function () { setJobStatus('accepted'); });
+      document.getElementById('btn-record-declined').addEventListener('click', function () { setJobStatus('declined'); });
+      document.getElementById('btn-mark-paid').addEventListener('click', function () { setJobStatus('paid'); });
+      document.getElementById('btn-mark-completed').addEventListener('click', function () { setJobStatus('completed'); });
+      document.getElementById('btn-paid-invoice').addEventListener('click', function () { downloadPdf(true); });
+      document.getElementById('btn-cust-sign').addEventListener('click', submitCustomerSignature);
+      document.getElementById('btn-sign-clear').addEventListener('click', function () {
+        signPad.clear();
+        showSignError('');
+      });
+      document.getElementById('btn-cust-decline').addEventListener('click', function () { decideCustomer('declined'); });
+      document.getElementById('btn-cust-close').addEventListener('click', function () {
+        setView('quote');
+        renderAll();
+      });
+
+      function restoreActiveJob() {
+        var hash = location.hash.match(/^#accept\/([^/]+)/);
+        var activeId = null;
+        try { activeId = localStorage.getItem(ACTIVE_KEY); } catch (err) {}
+        if (hash) {
+          var extra = jobById(hash[1]);
+          if (extra) {
+            state = clone(extra);
+            return 'customer';
+          }
+        }
+        if (activeId) {
+          var saved = jobById(activeId);
+          if (saved) state = clone(saved);
+        } else if (jobs.length) {
+          var latest = originals().filter(jobHasContent)[0] || jobs[0];
+          if (latest) state = clone(latest);
+        }
+        return 'quote';
+      }
+
+      function onHashChange() {
+        var hash = location.hash.match(/^#accept\/([^/]+)/);
+        if (hash) openCustomerView(hash[1]);
+        else if (document.body.dataset.view === 'customer') setView('quote');
+      }
+
+      window.addEventListener('hashchange', onHashChange);
+      window.addEventListener('resize', function () {
+        if (document.body.dataset.view === 'customer' && signPad.canvas && !signPad.dirty) {
+          signPad.resize();
+        }
+      });
+
+      function onProfileField(e) {
+        var t = e.target;
+        var stockCard = t.closest('[data-stock-id]');
+        if (stockCard && t.dataset.stockField) {
+          var stockItem = stockById(stockCard.dataset.stockId);
+          if (stockItem) {
+            if (t.dataset.stockField === 'name') stockItem.name = t.value;
+            else stockItem[t.dataset.stockField] = t.value === '' ? '' : num(t.value);
+            els.profileStatus.textContent = 'Saving…';
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(persistProfile, 250);
+          }
+          return;
+        }
+        if (t.id === 'p-company') profile.companyName = t.value;
+        else if (t.id === 'p-trading') profile.tradingAs = t.value;
+        else if (t.id === 'p-contact') profile.contactName = t.value;
+        else if (t.id === 'p-address') profile.address = t.value;
+        else if (t.id === 'p-phone') profile.phone = t.value;
+        else if (t.id === 'p-email') profile.email = t.value;
+        else if (t.id === 'p-website') profile.website = t.value;
+        else if (t.id === 'p-vat') profile.vatNumber = t.value;
+        else if (t.id === 'p-number') profile.companyNumber = t.value;
+        else if (t.id === 'p-payment') profile.paymentTerms = t.value;
+        else if (t.id === 'p-margin') profile.materialsMargin = t.value === '' ? '' : num(t.value);
+        else if (t.id === 'p-labour-rate') profile.labourRate = t.value === '' ? '' : num(t.value);
+        else if (t.id === 'p-overhead-name') profile.overheadName = t.value;
+        else if (t.id === 'p-overhead-type') {
+          profile.overheadType = t.value === 'percent' ? 'percent' : 'fixed';
+          els.pOverheadValue.placeholder = profile.overheadType === 'percent' ? 'e.g. 8' : 'e.g. 50.00';
+        }
+        else if (t.id === 'p-overhead-value') profile.overheadValue = t.value === '' ? '' : num(t.value);
+        else if (t.id === 'p-lead') profile.leadTimeValue = t.value === '' ? '' : num(t.value);
+        else if (t.id === 'p-lead-unit') profile.leadTimeUnit = t.value;
+        else if (t.id === 'p-terms') profile.terms = t.value;
+        else if (t.id === 'p-bank-name') {
+          bank.accountName = t.value;
+          persistBankSoon();
+          return;
+        } else if (t.id === 'p-bank-sort') {
+          var sort = formatSortCode(t.value);
+          if (t.value !== sort) t.value = sort;
+          bank.sortCode = sort;
+          persistBankSoon();
+          return;
+        } else if (t.id === 'p-bank-acct') {
+          var acct = digitsOnly(t.value).slice(0, 10);
+          if (t.value !== acct) t.value = acct;
+          bank.accountNumber = acct;
+          persistBankSoon();
+          return;
+        } else if (t.id === 'p-bank-note') {
+          bank.payRef = t.value;
+          persistBankSoon();
+          return;
+        }
+        else return;
+        els.profileStatus.textContent = 'Saving…';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(persistProfile, 250);
+      }
+
+      document.getElementById('profile-page').addEventListener('input', onProfileField);
+      document.getElementById('profile-page').addEventListener('change', onProfileField);
+      document.getElementById('profile-page').addEventListener('click', function (e) {
+        if (e.target.closest('#btn-add-stock')) {
+          stockItems().push(blankStockItem());
+          renderStockList();
+          persistProfile();
+          var inputs = document.querySelectorAll('#stock-list [data-stock-field="name"]');
+          var last = inputs[inputs.length - 1];
+          if (last) last.focus();
+          return;
+        }
+        var remove = e.target.closest('[data-delete-stock]');
+        if (remove) {
+          var card = remove.closest('[data-stock-id]');
+          if (!card) return;
+          profile.stock = stockItems().filter(function (item) { return item.id !== card.dataset.stockId; });
+          renderStockList();
+          persistProfile();
+        }
+      });
+
+      document.getElementById('stock-modal-close').addEventListener('click', closeStockPicker);
+      document.getElementById('stock-modal').addEventListener('click', function (e) {
+        if (e.target.id === 'stock-modal') closeStockPicker();
+      });
+      document.getElementById('stock-search').addEventListener('input', renderStockPicker);
+      document.getElementById('stock-picker-list').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-use-stock]');
+        if (!btn) return;
+        var card = btn.closest('[data-pick-stock]');
+        var qtyInput = card ? card.querySelector('[data-stock-qty]') : null;
+        assignStockToJob(btn.dataset.useStock, qtyInput ? qtyInput.value : 1);
+      });
+      document.getElementById('profile-tabs').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-profile-tab]');
+        if (btn) setProfileTab(btn.dataset.profileTab);
+      });
+      document.getElementById('stock-modal-manage').addEventListener('click', function () {
+        closeStockPicker();
+        setView('profile', { skipFocus: true, tab: 'stock' });
+      });
+
+      document.getElementById('btn-reset-terms').addEventListener('click', function () {
+        profile.terms = DEFAULT_TERMS;
+        els.pTerms.value = profile.terms;
+        persistProfile();
+      });
+
+      function readBankForm() {
+        bank.accountName = document.getElementById('p-bank-name').value;
+        bank.sortCode = formatSortCode(document.getElementById('p-bank-sort').value);
+        bank.accountNumber = digitsOnly(document.getElementById('p-bank-acct').value);
+        bank.payRef = document.getElementById('p-bank-note').value;
+      }
+
+      document.getElementById('btn-bank-save').addEventListener('click', function () {
+        readBankForm();
+        if (!bankHasContent()) {
+          document.getElementById('p-bank-name').focus();
+          setBankStatus('Add account details first');
+          return;
+        }
+        openPinModal('set');
+      });
+      document.getElementById('btn-bank-unlock').addEventListener('click', function () { openPinModal('unlock'); });
+      document.getElementById('btn-bank-lock').addEventListener('click', lockBank);
+      document.getElementById('btn-bank-pin').addEventListener('click', function () { openPinModal('change'); });
+      document.getElementById('btn-bank-remove').addEventListener('click', function () {
+        if (!window.confirm('Remove encrypted bank details from this device?')) return;
+        clearBankVault();
+        bank = emptyBank();
+        bankUnlocked = false;
+        bankPin = '';
+        syncBankFields();
+        setBankStatus('Removed');
+      });
+      document.getElementById('pin-submit').addEventListener('click', submitPinModal);
+      document.getElementById('pin-cancel').addEventListener('click', function () { closePinModal(false); });
+      document.getElementById('pin-modal').addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closePinModal(false);
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitPinModal();
+        }
+      });
+
+      var startView = restoreActiveJob();
+      renderAll();
+      if (startView === 'customer') openCustomerView(state.id);
+    })();
+  </script>
+</body>
+</html>
