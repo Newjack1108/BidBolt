@@ -66,9 +66,12 @@
       border-radius: 999px; background: #FFD60A; box-shadow: 0 2px 8px rgba(0,0,0,.15);
       transition: transform .2s ease;
     }
-    .doc-toggle[data-value='quote'] .doc-toggle-thumb,
     .doc-toggle[data-value='on'] .doc-toggle-thumb,
     .doc-toggle[data-value='stock'] .doc-toggle-thumb { transform: translateX(100%); }
+    #doc-toggle.doc-toggle { grid-template-columns: 1fr 1fr 1fr; }
+    #doc-toggle .doc-toggle-thumb { width: calc((100% - 8px) / 3); }
+    #doc-toggle[data-value='quote'] .doc-toggle-thumb { transform: translateX(100%); }
+    #doc-toggle[data-value='invoice'] .doc-toggle-thumb { transform: translateX(200%); }
     #profile-page[data-tab='stock'] #profile-tab-company,
     #profile-page[data-tab='company'] #profile-tab-stock { display: none; }
     #summary-card { transition: transform .2s ease, box-shadow .2s ease; }
@@ -189,12 +192,13 @@
       </div>
 
       <div id="quote-toolbar" class="flex w-full flex-wrap items-end gap-3 sm:ml-auto sm:w-auto">
-        <div class="w-full sm:max-w-xs sm:w-64">
-          <p class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-royal-100">What are you sending?</p>
-          <div id="doc-toggle" class="doc-toggle h-12 rounded-full bg-royal-950/40 p-1" data-value="quote" role="group" aria-label="Estimate or quote">
+        <div class="w-full sm:max-w-sm sm:w-80">
+          <p id="doc-toggle-label" class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-royal-100">What are you creating?</p>
+          <div id="doc-toggle" class="doc-toggle h-12 rounded-full bg-royal-950/40 p-1" data-value="quote" role="group" aria-label="Estimate, quote, or invoice">
             <span class="doc-toggle-thumb" aria-hidden="true"></span>
             <button type="button" data-doc="estimate" class="relative z-10 rounded-full text-sm font-bold">Estimate</button>
             <button type="button" data-doc="quote" class="relative z-10 rounded-full text-sm font-bold text-royal-950">Quote</button>
+            <button type="button" data-doc="invoice" class="relative z-10 rounded-full text-sm font-bold">Invoice</button>
           </div>
         </div>
         <div class="flex w-full gap-2 sm:w-auto">
@@ -223,7 +227,7 @@
           <div id="saved-jobs" class="mt-3 space-y-2"></div>
         </div>
       </div>
-      <div class="section-card overflow-hidden rounded-2xl border border-royal-200 bg-white shadow-card">
+      <div id="templates-card" class="section-card overflow-hidden rounded-2xl border border-royal-200 bg-white shadow-card">
         <button type="button" class="section-toggle flex w-full items-center gap-3 p-4 text-left" aria-expanded="false">
           <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-royal-800 text-gold-500">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -254,19 +258,19 @@
           <label id="extra-title-wrap" class="hidden text-sm font-semibold text-royal-800 sm:col-span-2">What is the extra work?
             <input id="f-extra-title" type="text" placeholder="e.g. Extra tiling in the en-suite" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
           </label>
-          <label class="block text-sm font-semibold text-royal-800">Customer name
+          <label id="client-label" class="block text-sm font-semibold text-royal-800">Customer name
             <input id="f-client" type="text" placeholder="e.g. Smith Residences Ltd" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
           </label>
-          <label class="block text-sm font-semibold text-royal-800">Job number
+          <label id="ref-label" class="block text-sm font-semibold text-royal-800">Job number
             <input id="f-ref" type="text" placeholder="e.g. BB-1042" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
           </label>
           <label class="block text-sm font-semibold text-royal-800 sm:col-span-2">Site address
             <input id="f-address" type="text" placeholder="e.g. 14 Oak Lane, Manchester" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
           </label>
-          <label class="block text-sm font-semibold text-royal-800">Date
+          <label id="date-label" class="block text-sm font-semibold text-royal-800">Date
             <input id="f-date" type="date" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
           </label>
-          <label class="block text-sm font-semibold text-royal-800">Start after they sign
+          <label id="lead-wrap" class="block text-sm font-semibold text-royal-800">Start after they sign
             <span class="mt-1 flex gap-2">
               <input id="f-lead" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 2" class="h-12 w-24 rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
               <select id="f-lead-unit" class="h-12 min-w-0 flex-1 rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400">
@@ -276,6 +280,28 @@
               </select>
             </span>
           </label>
+          <div id="period-wrap" class="hidden sm:col-span-2">
+            <div class="grid gap-3 sm:grid-cols-2">
+              <label class="block text-sm font-semibold text-royal-800">Period start
+                <input id="f-period-start" type="date" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+              </label>
+              <label class="block text-sm font-semibold text-royal-800">Period end
+                <input id="f-period-end" type="date" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+              </label>
+            </div>
+            <button type="button" id="btn-this-week" class="mt-2 h-11 w-full rounded-xl border-2 border-royal-200 px-3 text-sm font-bold text-royal-800 hover:border-gold-500 hover:bg-gold-50 sm:w-auto">This week (Mon–Sun)</button>
+          </div>
+        </div>
+        <div id="invoice-actions" class="mt-4 hidden border-t border-royal-100 pt-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="invoice-status-badge" class="inline-flex h-8 items-center rounded-full px-3 text-xs font-bold"></span>
+            <span id="invoice-status-note" class="text-sm text-royal-700/80"></span>
+          </div>
+          <div class="mt-3 grid gap-2 sm:flex sm:flex-wrap">
+            <button type="button" id="btn-invoice-paid" class="h-12 w-full rounded-xl bg-emerald-700 px-4 text-sm font-extrabold text-white hover:bg-emerald-600 sm:w-auto">Mark as paid</button>
+            <button type="button" id="btn-invoice-unpaid" class="hidden h-12 w-full rounded-xl border-2 border-royal-200 px-4 text-sm font-bold text-royal-800 hover:border-gold-500 hover:bg-gold-50 sm:w-auto">Mark as unpaid</button>
+          </div>
+          <p class="mt-2 text-sm text-royal-700/80">Add your hours, materials, and expenses, then download the invoice PDF to send to the company.</p>
         </div>
         <div id="sign-actions" class="mt-4 border-t border-royal-100 pt-4">
           <div class="flex flex-wrap items-center gap-2">
@@ -392,8 +418,8 @@
             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 17h1.5M19.5 17H21M5 17a2 2 0 0 0 4 0m6 0a2 2 0 0 0 4 0M7 17V7a1 1 0 0 1 1-1h5l5 5v6"/></svg>
           </span>
           <span class="flex-1">
-            <span class="font-display block text-lg font-bold text-royal-800">Travel</span>
-            <span class="text-xs text-royal-700/70">Miles, parking, and tolls</span>
+            <span id="travel-title" class="font-display block text-lg font-bold text-royal-800">Travel</span>
+            <span id="travel-hint" class="text-xs text-royal-700/70">Miles, parking, and tolls</span>
           </span>
           <span class="section-subtotal font-display text-base font-bold text-royal-800" data-sub="travel">£0.00</span>
           <svg class="chevron h-5 w-5 text-royal-700 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
@@ -450,7 +476,7 @@
             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>
           </span>
           <span class="flex-1">
-            <span class="font-display block text-lg font-bold text-royal-800">Running costs</span>
+            <span id="overheads-title" class="font-display block text-lg font-bold text-royal-800">Running costs</span>
             <span id="overheads-hint" class="text-xs text-royal-700/70">Phone, insurance, wear and tear</span>
           </span>
           <span class="section-subtotal font-display text-base font-bold text-royal-800" data-sub="overheads">£0.00</span>
@@ -501,13 +527,13 @@
         <label class="block text-sm font-semibold text-royal-800 sm:col-span-2 lg:col-span-3">Payment terms
           <textarea id="p-payment" rows="3" placeholder="e.g. 50% deposit to start, balance due 14 days from invoice" class="mt-1 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 py-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400"></textarea>
         </label>
+        <label class="block text-sm font-semibold text-royal-800">Invoice number prefix
+          <input id="p-invoice-prefix" type="text" placeholder="e.g. INV" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
+          <span class="mt-1 block text-xs font-medium text-royal-700/70">New invoices use this plus a number, e.g. INV-1043.</span>
+        </label>
         <label class="block text-sm font-semibold text-royal-800">Materials margin (%)
           <input id="p-margin" type="number" min="0" step="0.1" inputmode="decimal" placeholder="e.g. 20" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
-          <span class="mt-1 block text-xs font-medium text-royal-700/70">If a sheet costs you £10 and markup is 20%, you charge £12.</span>
-        </label>
-        <label class="block text-sm font-semibold text-royal-800">Labour hourly rate (£)
-          <input id="p-labour-rate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 32.00" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
-          <span class="mt-1 block text-xs font-medium text-royal-700/70">Used on new labour lines. You can still change it on a job.</span>
+          <span class="mt-1 block text-xs font-medium text-royal-700/70">If a sheet costs you £10 and markup is 20%, you charge £12. Not used on invoices.</span>
         </label>
         <label class="block text-sm font-semibold text-royal-800">Running cost name
           <input id="p-overhead-name" type="text" placeholder="e.g. Running costs" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-royal-50 px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />
@@ -534,6 +560,13 @@
           <span class="mt-1 block text-xs font-medium text-royal-700/70">Copied onto new quotes. Change it per job if a site needs longer.</span>
         </label>
       </div>
+    </section>
+
+    <section class="mb-4 rounded-2xl border border-royal-200 bg-white p-4 shadow-card sm:p-5">
+      <h2 class="font-display text-lg font-bold text-royal-800">Worker types</h2>
+      <p class="mt-1 text-sm text-royal-700/80">Carpenter, labourer, plumber — set the hourly rate once. On a quote you pick from this list.</p>
+      <div id="trade-list" class="mt-3 space-y-3"></div>
+      <button type="button" id="btn-add-trade" class="mt-3 h-12 w-full rounded-xl border-2 border-dashed border-royal-300 text-sm font-bold text-royal-800 hover:border-gold-500 hover:bg-gold-50 sm:w-auto sm:px-6">+ Add worker type</button>
     </section>
 
     <section class="mb-4 rounded-2xl border border-royal-200 bg-white p-4 shadow-card sm:p-5">
@@ -650,7 +683,7 @@
     <div class="sum-details mt-3 border-t border-white/20 pt-3">
       <dl class="space-y-1 text-sm">
         <div class="flex justify-between"><dt class="text-royal-100">Works</dt><dd id="sum-works" class="font-semibold">£0.00</dd></div>
-        <div class="flex justify-between"><dt class="text-royal-100">Running costs</dt><dd id="sum-oh" class="font-semibold">£0.00</dd></div>
+        <div class="flex justify-between"><dt id="sum-oh-label" class="text-royal-100">Running costs</dt><dd id="sum-oh" class="font-semibold">£0.00</dd></div>
         <div class="flex justify-between"><dt class="text-royal-100">Before VAT</dt><dd id="sum-net" class="font-semibold">£0.00</dd></div>
         <div class="flex justify-between"><dt class="text-royal-100"><span id="sum-tax-label">No VAT</span> <span id="sum-tax-rate"></span></dt><dd id="sum-tax" class="font-semibold">£0.00</dd></div>
       </dl>
@@ -795,6 +828,28 @@
         ];
       }
 
+      function blankTrade() {
+        return { id: uid(), name: '', rate: '' };
+      }
+
+      function normalizeTradeItem(item) {
+        item = item || {};
+        return {
+          id: item.id || uid(),
+          name: item.name || '',
+          rate: item.rate === '' || item.rate == null ? '' : item.rate
+        };
+      }
+
+      function defaultTrades() {
+        return [
+          { id: uid(), name: 'Carpenter', rate: 34 },
+          { id: uid(), name: 'Labourer', rate: 20 },
+          { id: uid(), name: 'Plumber', rate: 42 },
+          { id: uid(), name: 'Dryliner', rate: 32 }
+        ];
+      }
+
       function num(value) {
         var n = parseFloat(value);
         return Number.isFinite(n) ? n : 0;
@@ -814,8 +869,7 @@
 
       function blankMaterial() { return { id: uid(), name: '', qty: '', unitPrice: '' }; }
       function blankLabor() {
-        var rate = (profile && profile.labourRate !== '' && profile.labourRate != null) ? profile.labourRate : '';
-        return { id: uid(), workerType: '', hours: '', rate: rate };
+        return { id: uid(), workerType: '', hours: '', rate: '', tradeId: '' };
       }
       function blankPlant() { return { id: uid(), name: '', days: '', dayRate: '' }; }
       function blankOverhead() {
@@ -847,6 +901,8 @@
           ref: '',
           address: '',
           date: todayISO(),
+          periodStart: '',
+          periodEnd: '',
           leadTimeValue: (profile && profile.leadTimeValue !== '' && profile.leadTimeValue != null) ? profile.leadTimeValue : '',
           leadTimeUnit: (profile && profile.leadTimeUnit) ? profile.leadTimeUnit : 'weeks',
           taxRate: profileVatRate(),
@@ -890,8 +946,10 @@
           vatNumber: '',
           companyNumber: '',
           paymentTerms: DEFAULT_PAYMENT,
+          invoicePrefix: 'INV',
           materialsMargin: '',
           labourRate: '',
+          trades: defaultTrades(),
           overheadName: 'Running costs',
           overheadType: 'percent',
           overheadValue: '',
@@ -919,6 +977,15 @@
           }
           if (!Array.isArray(merged.stock)) merged.stock = defaultStock();
           else merged.stock = merged.stock.map(normalizeStockItem);
+          if (!Array.isArray(parsed.trades)) {
+            if (parsed.labourRate !== '' && parsed.labourRate != null) {
+              merged.trades = [{ id: uid(), name: 'Labour', rate: parsed.labourRate }].concat(defaultTrades());
+            } else {
+              merged.trades = defaultTrades();
+            }
+          } else {
+            merged.trades = parsed.trades.map(normalizeTradeItem);
+          }
           return merged;
         } catch (err) {
           return emptyProfile();
@@ -1167,6 +1234,11 @@
         if (!merged.paidAt) merged.paidAt = '';
         if (!merged.completedAt) merged.completedAt = '';
         if (!merged.signature) merged.signature = null;
+        if (merged.docType !== 'estimate' && merged.docType !== 'quote' && merged.docType !== 'invoice') {
+          merged.docType = 'quote';
+        }
+        if (!merged.periodStart) merged.periodStart = '';
+        if (!merged.periodEnd) merged.periodEnd = '';
         if (!merged.materials || !merged.materials.length) merged.materials = [blankMaterial()];
         if (!merged.labor || !merged.labor.length) merged.labor = [blankLabor()];
         if (!merged.plant || !merged.plant.length) merged.plant = [blankPlant()];
@@ -1261,7 +1333,61 @@
       function jobLabel(job) {
         if (!job) return 'Untitled job';
         if (job.kind === 'extra') return job.extraTitle || job.ref || 'Extra works';
+        if (job.docType === 'invoice') return job.ref || job.client || 'Untitled invoice';
         return job.ref || job.client || 'Untitled job';
+      }
+
+      function invoicePrefix() {
+        var p = (profile && profile.invoicePrefix != null) ? String(profile.invoicePrefix).trim() : 'INV';
+        return p || 'INV';
+      }
+
+      function nextInvoiceRef() {
+        var prefix = invoicePrefix();
+        var max = 1000;
+        var re = new RegExp('^' + prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-(\\d+)$', 'i');
+        jobs.forEach(function (j) {
+          if (j.docType !== 'invoice' || !j.ref) return;
+          var m = String(j.ref).match(re);
+          if (m) max = Math.max(max, parseInt(m[1], 10));
+        });
+        return prefix + '-' + (max + 1);
+      }
+
+      function thisWeekRange() {
+        var now = new Date();
+        var day = now.getDay();
+        var mondayOffset = day === 0 ? -6 : 1 - day;
+        var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset);
+        var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+        function iso(d) {
+          var y = d.getFullYear();
+          var m = String(d.getMonth() + 1).padStart(2, '0');
+          var dd = String(d.getDate()).padStart(2, '0');
+          return y + '-' + m + '-' + dd;
+        }
+        return { start: iso(mon), end: iso(sun) };
+      }
+
+      function formatDateShort(iso) {
+        if (!iso) return '';
+        var d = new Date(iso + 'T00:00:00');
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
+      function periodLabel(job) {
+        job = job || state;
+        if (!job.periodStart && !job.periodEnd) return '';
+        if (job.periodStart && job.periodEnd) {
+          if (job.periodStart === job.periodEnd) return formatDateShort(job.periodEnd);
+          return formatDateShort(job.periodStart) + ' – ' + formatDateShort(job.periodEnd);
+        }
+        return formatDateShort(job.periodEnd || job.periodStart);
+      }
+
+      function isInvoice(job) {
+        return (job || state).docType === 'invoice';
       }
 
       function nextExtraRef(parent) {
@@ -1435,14 +1561,16 @@
         pVat: document.getElementById('p-vat'),
         pNumber: document.getElementById('p-number'),
         pPayment: document.getElementById('p-payment'),
+        pInvoicePrefix: document.getElementById('p-invoice-prefix'),
         pMargin: document.getElementById('p-margin'),
-        pLabourRate: document.getElementById('p-labour-rate'),
         pOverheadName: document.getElementById('p-overhead-name'),
         pOverheadType: document.getElementById('p-overhead-type'),
         pOverheadValue: document.getElementById('p-overhead-value'),
         pLead: document.getElementById('p-lead'),
         pLeadUnit: document.getElementById('p-lead-unit'),
         pTerms: document.getElementById('p-terms'),
+        periodStart: document.getElementById('f-period-start'),
+        periodEnd: document.getElementById('f-period-end'),
         extraTitle: document.getElementById('f-extra-title'),
         extraBanner: document.getElementById('extra-banner'),
         extraActions: document.getElementById('sign-actions'),
@@ -1475,16 +1603,23 @@
         return 1 + (materialsMarginPct() / 100);
       }
 
-      function materialSellUnit(cost) {
+      function materialSellUnit(cost, job) {
+        job = job || state;
+        if (isInvoice(job)) return num(cost);
         return num(cost) * materialsFactor();
       }
 
-      function materialLineTotal(row) {
-        return num(row.qty) * materialSellUnit(row.unitPrice);
+      function materialLineTotal(row, job) {
+        job = job || state;
+        return num(row.qty) * materialSellUnit(row.unitPrice, job);
       }
 
       function labourRateFor(row) {
         if (row.rate !== '' && row.rate != null) return num(row.rate);
+        var trade = row.tradeId ? tradeById(row.tradeId) : null;
+        if (trade) return num(trade.rate);
+        var byName = tradeItems().find(function (t) { return t.name && t.name === row.workerType; });
+        if (byName) return num(byName.rate);
         return num(profile.labourRate);
       }
 
@@ -1498,7 +1633,7 @@
 
       function worksTotalsFor(job) {
         job = job || state;
-        var materials = (job.materials || []).reduce(function (s, r) { return s + materialLineTotal(r); }, 0);
+        var materials = (job.materials || []).reduce(function (s, r) { return s + materialLineTotal(r, job); }, 0);
         var labor = (job.labor || []).reduce(function (s, r) { return s + laborLineTotal(r); }, 0);
         var travel = num(job.travel && job.travel.miles) * num(job.travel && job.travel.rate) + num(job.travel && job.travel.fees);
         var plant = (job.plant || []).reduce(function (s, r) { return s + lineTotal(r.days, r.dayRate); }, 0);
@@ -1548,6 +1683,7 @@
 
       function docTitle() {
         if (state.kind === 'extra') return 'Extra work';
+        if (state.docType === 'invoice') return 'Invoice';
         return state.docType === 'estimate' ? 'Estimate' : 'Quote';
       }
 
@@ -1567,23 +1703,23 @@
       }
 
       function renderMaterials() {
+        var priceLabel = isInvoice(state) ? 'Unit £' : 'You pay £';
         els.materials.innerHTML = state.materials.map(function (row) {
           return '<tr data-row-id="' + row.id + '" data-kind="materials" class="align-top">' +
             '<td data-label="Item" class="py-1.5 pr-2"><input data-field="name" type="text" placeholder="e.g. Plasterboard" value="' + esc(row.name) + '" class="' + inputClass() + '" /></td>' +
             '<td data-label="Qty" class="py-1.5 pr-2"><input data-field="qty" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="' + esc(row.qty) + '" class="' + inputClass() + '" /></td>' +
-            '<td data-label="You pay £" class="py-1.5 pr-2"><input data-field="unitPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="' + esc(row.unitPrice) + '" class="' + inputClass() + '" /></td>' +
+            '<td data-label="' + priceLabel + '" class="py-1.5 pr-2"><input data-field="unitPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="' + esc(row.unitPrice) + '" class="' + inputClass() + '" /></td>' +
             '<td data-label="Line total" class="py-1.5 pr-2 text-right"><span data-line class="inline-flex h-12 items-center justify-end font-semibold">' + money(materialLineTotal(row)) + '</span></td>' +
             '<td class="py-1.5">' + deleteBtn() + '</td></tr>';
         }).join('');
       }
 
       function renderLabor() {
-        var ratePlaceholder = num(profile.labourRate) ? String(profile.labourRate) : '0.00';
         els.labor.innerHTML = state.labor.map(function (row) {
           return '<tr data-row-id="' + row.id + '" data-kind="labor" class="align-top">' +
-            '<td data-label="Trade" class="py-1.5 pr-2"><input data-field="workerType" type="text" placeholder="e.g. Carpenter" value="' + esc(row.workerType) + '" class="' + inputClass() + '" /></td>' +
+            '<td data-label="Trade" class="py-1.5 pr-2">' + tradeSelectHtml(row) + '</td>' +
             '<td data-label="Hours" class="py-1.5 pr-2"><input data-field="hours" type="number" min="0" step="0.25" inputmode="decimal" placeholder="0" value="' + esc(row.hours) + '" class="' + inputClass() + '" /></td>' +
-            '<td data-label="£ / hour" class="py-1.5 pr-2"><input data-field="rate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="' + esc(ratePlaceholder) + '" value="' + esc(row.rate) + '" class="' + inputClass() + '" /></td>' +
+            '<td data-label="£ / hour" class="py-1.5 pr-2"><input data-field="rate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="' + esc(row.rate) + '" class="' + inputClass() + '" /></td>' +
             '<td data-label="Line total" class="py-1.5 pr-2 text-right"><span data-line class="inline-flex h-12 items-center justify-end font-semibold">' + money(laborLineTotal(row)) + '</span></td>' +
             '<td class="py-1.5">' + deleteBtn() + '</td></tr>';
         }).join('');
@@ -1622,6 +1758,73 @@
 
       function stockById(id) {
         return stockItems().find(function (item) { return item.id === id; });
+      }
+
+      function tradeItems() {
+        if (!Array.isArray(profile.trades)) profile.trades = [];
+        return profile.trades;
+      }
+
+      function tradeById(id) {
+        return tradeItems().find(function (item) { return item.id === id; });
+      }
+
+      function selectedTradeId(row) {
+        if (row.tradeId === 'other') return 'other';
+        if (row.tradeId && tradeById(row.tradeId)) return row.tradeId;
+        if (row.workerType) {
+          var match = tradeItems().find(function (t) { return t.name === row.workerType; });
+          if (match) return match.id;
+          return 'other';
+        }
+        return '';
+      }
+
+      function tradeSelectHtml(row) {
+        var selectedId = selectedTradeId(row);
+        var html = '<select data-field="tradeId" class="' + inputClass() + '">' +
+          '<option value="">Pick a trade</option>';
+        tradeItems().forEach(function (t) {
+          var label = (t.name || 'Unnamed') + (t.rate !== '' && t.rate != null ? ' · ' + money(t.rate) : '');
+          html += '<option value="' + esc(t.id) + '"' + (selectedId === t.id ? ' selected' : '') + '>' + esc(label) + '</option>';
+        });
+        html += '<option value="other"' + (selectedId === 'other' ? ' selected' : '') + '>Other</option></select>';
+        if (selectedId === 'other') {
+          html += '<input data-field="workerType" type="text" placeholder="e.g. Electrician" value="' + esc(row.workerType) + '" class="mt-2 ' + inputClass() + '" />';
+        }
+        return html;
+      }
+
+      function applyTradeToRow(row, tradeId) {
+        row.tradeId = tradeId;
+        if (!tradeId || tradeId === 'other') return;
+        var trade = tradeById(tradeId);
+        if (!trade) return;
+        row.workerType = trade.name;
+        row.rate = trade.rate;
+      }
+
+      function renderTradeList() {
+        var list = document.getElementById('trade-list');
+        if (!list) return;
+        var items = tradeItems();
+        if (!items.length) {
+          list.innerHTML = '<p class="rounded-xl border border-dashed border-royal-200 bg-royal-50 px-4 py-3 text-sm text-royal-700/80">No worker types yet. Add carpenter, labourer, plumber — whoever you charge out.</p>';
+          return;
+        }
+        list.innerHTML = items.map(function (item) {
+          return '<div data-trade-id="' + item.id + '" class="rounded-xl border border-royal-200 bg-royal-50 p-3">' +
+            '<div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_8rem]">' +
+              '<label class="block text-sm font-semibold text-royal-800">Worker type' +
+                '<input data-trade-field="name" type="text" placeholder="e.g. Carpenter" value="' + esc(item.name) + '" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-white px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />' +
+              '</label>' +
+              '<label class="block text-sm font-semibold text-royal-800">£ / hour' +
+                '<input data-trade-field="rate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 32.00" value="' + esc(item.rate) + '" class="mt-1 h-12 w-full rounded-xl border border-royal-200 bg-white px-3 font-medium outline-none focus:border-royal-600 focus:ring-2 focus:ring-gold-400" />' +
+              '</label>' +
+            '</div>' +
+            '<button type="button" data-delete-trade class="mt-2 h-11 w-full rounded-xl text-sm font-bold text-red-800 hover:bg-red-50 sm:w-auto sm:px-4">Remove</button>' +
+          '</div>';
+        }).join('');
       }
 
       function stockCountLabel(item) {
@@ -1765,6 +1968,8 @@
         els.date.value = state.date || todayISO();
         els.lead.value = state.leadTimeValue === '' || state.leadTimeValue == null ? '' : state.leadTimeValue;
         els.leadUnit.value = state.leadTimeUnit || 'weeks';
+        if (els.periodStart) els.periodStart.value = state.periodStart || '';
+        if (els.periodEnd) els.periodEnd.value = state.periodEnd || '';
         els.miles.value = state.travel.miles;
         els.trate.value = state.travel.rate;
         els.fees.value = state.travel.fees;
@@ -1785,7 +1990,9 @@
         if (profile.email) bits.push(profile.email);
         els.banner.textContent = bits.length
           ? 'On the PDF: ' + bits.join(' · ')
-          : 'Add your company details so they show on the quote.';
+          : (isInvoice(state)
+            ? 'Add your company details so they show on the invoice.'
+            : 'Add your company details so they show on the quote.');
       }
 
       function syncProfileFields() {
@@ -1800,8 +2007,8 @@
         syncVatToggle();
         els.pNumber.value = profile.companyNumber;
         els.pPayment.value = profile.paymentTerms;
+        if (els.pInvoicePrefix) els.pInvoicePrefix.value = profile.invoicePrefix == null ? 'INV' : profile.invoicePrefix;
         els.pMargin.value = profile.materialsMargin === '' || profile.materialsMargin == null ? '' : profile.materialsMargin;
-        els.pLabourRate.value = profile.labourRate === '' || profile.labourRate == null ? '' : profile.labourRate;
         els.pOverheadName.value = profile.overheadName || '';
         els.pOverheadType.value = profile.overheadType === 'percent' ? 'percent' : 'fixed';
         els.pOverheadValue.value = profile.overheadValue === '' || profile.overheadValue == null ? '' : profile.overheadValue;
@@ -1812,6 +2019,7 @@
         updateRateHints();
         syncBankFields();
         renderStockList();
+        renderTradeList();
       }
 
       function updateRateHints() {
@@ -1819,25 +2027,48 @@
         var materialsHint = document.getElementById('materials-hint');
         var laborHint = document.getElementById('labor-hint');
         if (materialsHint) {
-          materialsHint.textContent = margin
-            ? 'What you pay, plus ' + margin + '% markup'
-            : 'What you pay. Set a markup in My company.';
+          if (isInvoice(state)) {
+            materialsHint.textContent = 'What you paid — billed at cost';
+          } else {
+            materialsHint.textContent = margin
+              ? 'What you pay, plus ' + margin + '% markup'
+              : 'What you pay. Set a markup in My company.';
+          }
         }
         if (laborHint) {
-          laborHint.textContent = num(profile.labourRate)
-            ? 'New lines start at ' + money(profile.labourRate) + ' an hour'
-            : 'Who worked, hours, and rate';
-        }
-        var ohHint = document.getElementById('overheads-hint');
-        if (ohHint) {
-          var ohType = profile.overheadType === 'percent' ? 'percent' : 'fixed';
-          var ohVal = profile.overheadValue;
-          if (ohVal !== '' && ohVal != null) {
-            ohHint.textContent = ohType === 'percent'
-              ? 'New lines start at ' + num(ohVal) + '% of the works'
-              : 'New lines start at ' + money(ohVal);
+          if (isInvoice(state)) {
+            laborHint.textContent = 'Your hours and agreed rate';
           } else {
-            ohHint.textContent = 'Phone, insurance, wear and tear';
+            var named = tradeItems().filter(function (t) { return String(t.name || '').trim(); }).length;
+            laborHint.textContent = named
+              ? 'Pick a trade. The hourly rate fills in from My company.'
+              : 'Add worker types and rates in My company, then pick them here.';
+          }
+        }
+        var travelTitle = document.getElementById('travel-title');
+        var travelHint = document.getElementById('travel-hint');
+        if (travelTitle) travelTitle.textContent = isInvoice(state) ? 'Travel & fuel' : 'Travel';
+        if (travelHint) {
+          travelHint.textContent = isInvoice(state)
+            ? 'Miles, fuel, parking, and tolls'
+            : 'Miles, parking, and tolls';
+        }
+        var ohTitle = document.getElementById('overheads-title');
+        var ohHint = document.getElementById('overheads-hint');
+        if (ohTitle) ohTitle.textContent = isInvoice(state) ? 'Other expenses' : 'Running costs';
+        if (ohHint) {
+          if (isInvoice(state)) {
+            ohHint.textContent = 'Fuel receipts, sundries, and other costs';
+          } else {
+            var ohType = profile.overheadType === 'percent' ? 'percent' : 'fixed';
+            var ohVal = profile.overheadValue;
+            if (ohVal !== '' && ohVal != null) {
+              ohHint.textContent = ohType === 'percent'
+                ? 'New lines start at ' + num(ohVal) + '% of the works'
+                : 'New lines start at ' + money(ohVal);
+            } else {
+              ohHint.textContent = 'Phone, insurance, wear and tear';
+            }
           }
         }
       }
@@ -1974,7 +2205,7 @@
             copy.textContent = 'Type your old PIN, then a new one.';
             submit.textContent = 'Update PIN';
           } else if (mode === 'unlock-pdf') {
-            title.textContent = 'Unlock bank details for the quote';
+            title.textContent = 'Unlock bank details for the PDF';
             copy.textContent = 'Type your PIN so your bank details can go on the PDF.';
             submit.textContent = 'Unlock and continue';
           } else {
@@ -2113,15 +2344,36 @@
       }
 
       function setDocType(type) {
-        state.docType = type === 'estimate' ? 'estimate' : 'quote';
+        if (type === 'estimate') state.docType = 'estimate';
+        else if (type === 'invoice') state.docType = 'invoice';
+        else state.docType = 'quote';
         els.toggle.dataset.value = state.docType;
         var buttons = els.toggle.querySelectorAll('button');
-        buttons[0].classList.toggle('text-royal-950', state.docType === 'estimate');
-        buttons[0].classList.toggle('text-white', state.docType !== 'estimate');
-        buttons[1].classList.toggle('text-royal-950', state.docType === 'quote');
-        buttons[1].classList.toggle('text-white', state.docType !== 'quote');
+        Array.prototype.forEach.call(buttons, function (btn) {
+          var on = btn.dataset.doc === state.docType;
+          btn.classList.toggle('text-royal-950', on);
+          btn.classList.toggle('text-white', !on);
+          btn.classList.toggle('text-royal-700', false);
+        });
+        var label = document.getElementById('doc-toggle-label');
+        if (label) {
+          label.textContent = state.docType === 'invoice'
+            ? 'What are you creating?'
+            : 'What are you sending?';
+        }
+        if (state.docType === 'invoice' && !String(state.ref || '').trim()) {
+          state.ref = nextInvoiceRef();
+        }
+        if (state.docType === 'invoice' && state.kind === 'extra') {
+          state.kind = 'original';
+          state.parentId = null;
+          state.extraTitle = '';
+        }
         els.pdfBtn.textContent = pdfButtonLabel();
         updateSummary();
+        updateRateHints();
+        syncJobChrome();
+        renderMaterials();
         persistJobSoon();
       }
 
@@ -2163,6 +2415,8 @@
         document.querySelector('[data-sub="overheads"]').textContent = money(t.overheads);
         document.getElementById('sum-title').textContent = docTitle();
         document.getElementById('sum-works').textContent = money(t.works);
+        var ohLabel = document.getElementById('sum-oh-label');
+        if (ohLabel) ohLabel.textContent = isInvoice(state) ? 'Other expenses' : 'Running costs';
         document.getElementById('sum-oh').textContent = money(t.overheads);
         document.getElementById('sum-net').textContent = money(t.net);
         document.getElementById('sum-tax-label').textContent = t.taxRate ? 'VAT' : 'No VAT';
@@ -2171,8 +2425,8 @@
 
         var extrasBlock = document.getElementById('sum-extras-block');
         var parentId = state.kind === 'extra' ? state.parentId : state.id;
-        var xt = extrasTotals(parentId);
-        var showCombined = state.kind !== 'extra' && xt.count > 0;
+        var xt = isInvoice(state) ? { accepted: 0, pending: 0, count: 0 } : extrasTotals(parentId);
+        var showCombined = !isInvoice(state) && state.kind !== 'extra' && xt.count > 0;
         extrasBlock.classList.toggle('hidden', !showCombined);
         if (showCombined) {
           document.getElementById('sum-doc').textContent = money(t.grand);
@@ -2221,6 +2475,10 @@
       function statusLabel(statusOrJob, job) {
         var rec = (statusOrJob && typeof statusOrJob === 'object') ? statusOrJob : job;
         var status = rec && statusOrJob && typeof statusOrJob === 'object' ? rec.status : statusOrJob;
+        if (rec && rec.docType === 'invoice') {
+          if (rec.paidAt || status === 'paid') return 'Paid';
+          return 'Draft invoice';
+        }
         if (status === 'completed') return (rec && rec.paidAt) ? 'Completed · paid' : 'Completed';
         return ({
           draft: 'Not sent yet',
@@ -2232,7 +2490,12 @@
       }
 
       function statusClass(statusOrJob) {
-        var status = (statusOrJob && typeof statusOrJob === 'object') ? statusOrJob.status : statusOrJob;
+        var rec = (statusOrJob && typeof statusOrJob === 'object') ? statusOrJob : null;
+        var status = rec ? rec.status : statusOrJob;
+        if (rec && rec.docType === 'invoice') {
+          if (rec.paidAt || status === 'paid') return 'bg-emerald-200 text-emerald-900';
+          return 'bg-royal-100 text-royal-800';
+        }
         return ({
           draft: 'bg-royal-100 text-royal-800',
           pending: 'bg-gold-100 text-royal-950',
@@ -2249,6 +2512,7 @@
       }
 
       function isLocked() {
+        if (isInvoice(state)) return false;
         return isAcceptedLike(state);
       }
 
@@ -2257,14 +2521,69 @@
           statusClass(job) + '">' + esc(statusLabel(job)) + '</span>';
       }
 
+      function docTypeBadge(job) {
+        if (!job || job.docType !== 'invoice') return '';
+        return '<span class="inline-flex h-6 items-center rounded-full bg-royal-800 px-2 text-[10px] font-bold uppercase tracking-wide text-gold-400">Invoice</span>';
+      }
+
       function syncJobChrome() {
-        var isExtra = state.kind === 'extra';
+        var invoice = isInvoice(state);
+        var isExtra = !invoice && state.kind === 'extra';
         var parent = isExtra ? parentJob(state) : null;
         document.body.dataset.locked = isLocked() ? 'true' : 'false';
-        document.getElementById('job-details-title').textContent = isExtra ? 'This extra work' : 'This job';
+        document.getElementById('job-details-title').textContent = invoice
+          ? 'Invoice details'
+          : (isExtra ? 'This extra work' : 'This job');
         els.extraBanner.classList.toggle('hidden', !isExtra);
         document.getElementById('extra-title-wrap').classList.toggle('hidden', !isExtra);
-        els.extrasSection.classList.toggle('hidden', isExtra);
+        els.extrasSection.classList.toggle('hidden', invoice || isExtra);
+        var templatesCard = document.getElementById('templates-card');
+        if (templatesCard) templatesCard.classList.toggle('hidden', invoice);
+
+        var clientLabel = document.getElementById('client-label');
+        var refLabel = document.getElementById('ref-label');
+        var dateLabel = document.getElementById('date-label');
+        var leadWrap = document.getElementById('lead-wrap');
+        var periodWrap = document.getElementById('period-wrap');
+        var signActions = document.getElementById('sign-actions');
+        var invoiceActions = document.getElementById('invoice-actions');
+
+        if (clientLabel) {
+          clientLabel.childNodes[0].textContent = invoice ? 'Bill to (company)' : 'Customer name';
+          els.client.placeholder = invoice ? 'e.g. Oakview Developments Ltd' : 'e.g. Smith Residences Ltd';
+        }
+        if (refLabel) {
+          refLabel.childNodes[0].textContent = invoice ? 'Invoice number' : 'Job number';
+          els.ref.placeholder = invoice ? 'e.g. INV-1043' : 'e.g. BB-1042';
+        }
+        if (dateLabel) {
+          dateLabel.childNodes[0].textContent = invoice ? 'Invoice date' : 'Date';
+        }
+        if (leadWrap) leadWrap.classList.toggle('hidden', invoice);
+        if (periodWrap) periodWrap.classList.toggle('hidden', !invoice);
+        if (signActions) signActions.classList.toggle('hidden', invoice);
+        if (invoiceActions) invoiceActions.classList.toggle('hidden', !invoice);
+
+        if (invoice) {
+          var invBadge = document.getElementById('invoice-status-badge');
+          var invNote = document.getElementById('invoice-status-note');
+          if (invBadge) {
+            invBadge.className = 'inline-flex h-8 items-center rounded-full px-3 text-xs font-bold ' + statusClass(state);
+            invBadge.textContent = statusLabel(state);
+          }
+          if (invNote) {
+            invNote.textContent = state.paidAt
+              ? 'Paid in full' + (state.paidAt ? ' ' + formatWhen(state.paidAt) : '') + '.'
+              : 'Draft — download the PDF when ready to send.';
+          }
+          document.getElementById('btn-invoice-paid').classList.toggle('hidden', !!state.paidAt);
+          document.getElementById('btn-invoice-unpaid').classList.toggle('hidden', !state.paidAt);
+          els.client.readOnly = false;
+          els.address.readOnly = false;
+          updateCompanyBanner();
+          return;
+        }
+
         var badge = document.getElementById('sign-status-badge');
         badge.className = 'inline-flex h-8 items-center rounded-full px-3 text-xs font-bold ' + statusClass(state);
         badge.textContent = statusLabel(state);
@@ -2315,6 +2634,7 @@
         textBtn.href = smsSignHref(state);
         els.client.readOnly = isExtra;
         els.address.readOnly = isExtra;
+        updateCompanyBanner();
       }
 
       function formatWhen(iso) {
@@ -2346,16 +2666,22 @@
           return '<div class="rounded-xl border ' + (on ? 'border-gold-500 bg-gold-50/60' : 'border-royal-200 bg-royal-50') + ' p-2">' +
             '<button type="button" data-open-job="' + esc(job.id) + '" class="flex w-full items-start justify-between gap-2 text-left">' +
               '<span class="min-w-0"><span class="font-display block truncate text-sm font-bold text-royal-800">' + esc(jobLabel(job)) + '</span>' +
-              '<span class="block truncate text-xs text-royal-700/70">' + esc(job.client || job.address || 'Original job') + '</span></span>' +
-              (job.status && job.status !== 'draft' ? extraBadge(job) : '') +
+              '<span class="block truncate text-xs text-royal-700/70">' + esc(job.client || job.address || (job.docType === 'invoice' ? 'Invoice' : 'Original job')) + '</span></span>' +
+              '<span class="flex shrink-0 flex-col items-end gap-1">' +
+                docTypeBadge(job) +
+                (job.docType === 'invoice' || (job.status && job.status !== 'draft') ? extraBadge(job) : '') +
+              '</span>' +
             '</button>' +
-            (extrasHtml ? '<div class="mt-1 space-y-0.5 border-t border-royal-200/80 pt-1">' + extrasHtml + '</div>' : '') +
+            (extrasHtml && job.docType !== 'invoice' ? '<div class="mt-1 space-y-0.5 border-t border-royal-200/80 pt-1">' + extrasHtml + '</div>' : '') +
           '</div>';
         }).join('');
       }
 
       function renderExtrasList() {
-        if (state.kind === 'extra') return;
+        if (isInvoice(state) || state.kind === 'extra') {
+          if (els.extrasList) els.extrasList.innerHTML = '';
+          return;
+        }
         var list = extrasFor(state.id);
         if (!list.length) {
           els.extrasList.innerHTML = '<p class="rounded-xl border border-dashed border-royal-200 bg-royal-50 px-4 py-3 text-sm text-royal-700/80">No extra work yet. If more work comes up on site, tap Add extra work. The customer must sign it before it is part of the job.</p>';
@@ -2385,9 +2711,11 @@
       }
 
       function addExtraWorks() {
+        if (isInvoice(state)) return;
         upsertJob(state);
         var parent = state.kind === 'extra' ? (parentJob(state) || state) : state;
         if (parent.kind === 'extra') parent = rootJob(parent) || parent;
+        if (isInvoice(parent)) return;
         var extra = emptyJob();
         extra.kind = 'extra';
         extra.parentId = parent.id;
@@ -2430,10 +2758,14 @@
           state.declinedAt = '';
           if (extras.signature) state.signature = extras.signature;
         } else if (status === 'paid') {
-          if (!state.acceptedAt) state.acceptedAt = now;
+          if (!isInvoice(state) && !state.acceptedAt) state.acceptedAt = now;
           state.paidAt = now;
           state.declinedAt = '';
           if (state.status !== 'completed') state.status = 'paid';
+        } else if (status === 'unpaid') {
+          state.paidAt = '';
+          if (isInvoice(state)) state.status = 'draft';
+          else if (state.status === 'paid') state.status = state.completedAt ? 'completed' : 'accepted';
         } else if (status === 'completed') {
           if (!state.acceptedAt) state.acceptedAt = now;
           state.completedAt = now;
@@ -2550,7 +2882,7 @@
       function lineSummaryHtml(job) {
         var parts = [];
         (job.materials || []).filter(function (r) { return r.name; }).forEach(function (r) {
-          parts.push('<tr><td class="py-1 pr-3">' + esc(r.name) + '</td><td class="py-1 text-right">' + money(materialLineTotal(r)) + '</td></tr>');
+          parts.push('<tr><td class="py-1 pr-3">' + esc(r.name) + '</td><td class="py-1 text-right">' + money(materialLineTotal(r, job)) + '</td></tr>');
         });
         (job.labor || []).filter(function (r) { return r.workerType; }).forEach(function (r) {
           parts.push('<tr><td class="py-1 pr-3">' + esc(r.workerType) + ' labour</td><td class="py-1 text-right">' + money(laborLineTotal(r)) + '</td></tr>');
@@ -2567,6 +2899,7 @@
 
       function docLabelFor(job) {
         if (job.kind === 'extra') return 'additional works order';
+        if (job.docType === 'invoice') return 'invoice';
         return job.docType === 'estimate' ? 'estimate' : 'quote';
       }
 
@@ -2579,6 +2912,11 @@
       function openCustomerView(id) {
         var job = id === state.id ? state : jobById(id);
         if (!job) return;
+        if (job.docType === 'invoice') {
+          history.replaceState(null, '', location.pathname + location.search);
+          setView('quote');
+          return;
+        }
         upsertJob(state);
         customerJobId = job.id;
         var parent = parentJob(job);
@@ -2758,6 +3096,8 @@
         else if (t.id === 'f-ref') state.ref = t.value;
         else if (t.id === 'f-address') state.address = t.value;
         else if (t.id === 'f-date') state.date = t.value;
+        else if (t.id === 'f-period-start') state.periodStart = t.value;
+        else if (t.id === 'f-period-end') state.periodEnd = t.value;
         else if (t.id === 'f-extra-title') state.extraTitle = t.value;
         else if (t.id === 'f-lead') state.leadTimeValue = t.value === '' ? '' : num(t.value);
         else if (t.id === 'f-lead-unit') state.leadTimeUnit = t.value;
@@ -2767,6 +3107,12 @@
 
         var tr = t.closest('[data-row-id]');
         if (tr && t.dataset.field) {
+          if (t.dataset.field === 'tradeId') {
+            refreshOverheadApplied();
+            updateSummary();
+            persistJobSoon();
+            return;
+          }
           var row = findRow(tr.dataset.kind, tr.dataset.rowId);
           if (row) {
             row[t.dataset.field] = t.type === 'number' ? t.value : t.value;
@@ -2787,6 +3133,16 @@
           return;
         }
         var tr = t.closest('[data-row-id]');
+        if (tr && t.dataset.field === 'tradeId') {
+          var laborRow = findRow('labor', tr.dataset.rowId);
+          if (laborRow) {
+            applyTradeToRow(laborRow, t.value);
+            renderLabor();
+            updateSummary();
+            persistJobSoon();
+          }
+          return;
+        }
         if (tr && t.dataset.field === 'type') {
           var row = findRow('overheads', tr.dataset.rowId);
           if (row) {
@@ -2891,7 +3247,9 @@
 
       function buildPdfHtml(asInvoice) {
         var t = compute();
-        var title = asInvoice ? 'Invoice' : docTitle();
+        var invoiceDoc = isInvoice(state);
+        var paidReceipt = !!asInvoice || (invoiceDoc && !!state.paidAt);
+        var title = invoiceDoc || asInvoice ? 'Invoice' : docTitle();
         var materialRows = state.materials.filter(function (r) { return r.name || num(r.qty) || num(r.unitPrice); }).map(function (r) {
           return [esc(r.name) || '—', String(num(r.qty)), money(materialSellUnit(r.unitPrice)), money(materialLineTotal(r))];
         });
@@ -2924,7 +3282,7 @@
           : '';
         var parent = state.kind === 'extra' ? parentJob(state) : null;
         var extraIntro = '';
-        if (state.kind === 'extra') {
+        if (!invoiceDoc && state.kind === 'extra') {
           extraIntro = '<div style="margin-top:12px;padding:10px 12px;background:#FFFBEA;border:1px solid #FFD60A;border-radius:8px;font-size:11px;">' +
             '<strong>Additional works order</strong> linked to original job ' + esc((parent && parent.ref) || '—') +
             (parent && parent.client ? ' (' + esc(parent.client) + ')' : '') + '.<br>' +
@@ -2934,7 +3292,7 @@
           '</div>';
         }
         var extrasPdf = '';
-        if (state.kind !== 'extra') {
+        if (!invoiceDoc && state.kind !== 'extra') {
           var extraRows = extrasFor(state.id).map(function (ex) {
             return [esc(ex.ref || 'Extra'), esc(ex.extraTitle || 'Additional works'), esc(statusLabel(ex)), money(computeFor(ex).grand)];
           });
@@ -2949,73 +3307,102 @@
           }
         }
 
+        var periodText = periodLabel(state);
+        var billToLabel = invoiceDoc ? 'Bill to' : 'Prepared for';
+        var travelTitle = invoiceDoc ? 'Travel & fuel' : 'Travel';
+        var ohTitle = invoiceDoc ? 'Other expenses' : 'Running costs';
+        var ohSummaryLabel = invoiceDoc ? 'Other expenses' : 'Overheads';
+        var amountDue = paidReceipt ? 0 : t.grand;
+        var hasTravel = num(state.travel.miles) || num(state.travel.rate) || num(state.travel.fees) || t.travel;
+
+        var paidBanner = paidReceipt
+          ? '<div style="margin-top:12px;padding:12px;background:#ECFDF5;border:2px solid #059669;border-radius:8px;">' +
+              '<div style="font-size:18px;font-weight:800;color:#065F46;">PAID IN FULL</div>' +
+              '<div style="margin-top:4px;font-size:11px;color:#065F46;">' +
+                (state.paidAt ? 'Paid ' + esc(formatWhen(state.paidAt)) + '. ' : '') +
+                (state.completedAt ? 'Works completed ' + esc(formatWhen(state.completedAt)) + '. ' : '') +
+                'Amount due ' + money(0) + '.' +
+              '</div></div>'
+          : '';
+
+        var partyBlock = '<div style="margin-top:12px;font-size:12px;"><strong>' + billToLabel + '</strong><br>' +
+          esc(state.client || (invoiceDoc ? 'Company TBC' : 'Client TBC')) + '<br>' + esc(state.address || '') +
+          (periodText ? '<br><strong>Period covered:</strong> ' + esc(periodText) : '') +
+          (!invoiceDoc && leadTimeText(state.leadTimeValue, state.leadTimeUnit)
+            ? '<br><strong>Estimated lead time:</strong> ' + esc(leadTimeText(state.leadTimeValue, state.leadTimeUnit))
+            : '') +
+          '</div>';
+
+        var travelBlock = hasTravel
+          ? '<h2 style="margin:16px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">' + travelTitle + '</h2>' +
+            '<table style="width:100%;border-collapse:collapse;font-size:11px;"><tr>' +
+              '<td style="padding:5px 4px;">Mileage ' + num(state.travel.miles) + ' × ' + money(state.travel.rate) + '</td>' +
+              '<td style="padding:5px 4px;text-align:right;">' + money(num(state.travel.miles) * num(state.travel.rate)) + '</td></tr>' +
+              '<tr><td style="padding:5px 4px;">Parking / tolls / fuel</td><td style="padding:5px 4px;text-align:right;">' + money(state.travel.fees) + '</td></tr>' +
+              '<tr><td style="padding:5px 4px;font-weight:700;">Travel total</td><td style="padding:5px 4px;text-align:right;font-weight:700;">' + money(t.travel) + '</td></tr></table>'
+          : '';
+
+        var paymentSection = '';
+        if (paidReceipt) {
+          paymentSection = '<h2 style="margin:18px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Payment</h2>' +
+            '<div style="font-size:10px;line-height:1.45;color:#334155;">This invoice has been paid in full. No further payment is due.</div>';
+        } else {
+          paymentSection = (paymentHtml
+            ? '<h2 style="margin:18px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Payment terms</h2>' +
+              '<div style="font-size:10px;line-height:1.45;color:#334155;">' + paymentHtml + '</div>'
+            : '') + bankPayHtml(state, true);
+        }
+
+        var termsSection = (!invoiceDoc && termsHtml)
+          ? '<h2 style="margin:18px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Terms and conditions</h2>' +
+            '<div style="font-size:9px;line-height:1.45;color:#334155;">' + termsHtml + '</div>'
+          : '';
+
+        var leadSection = (!invoiceDoc && leadTimeText(state.leadTimeValue, state.leadTimeUnit))
+          ? '<h2 style="margin:18px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Lead time</h2>' +
+            '<div style="font-size:10px;line-height:1.45;color:#334155;">Works are estimated to start ' + esc(leadTimeText(state.leadTimeValue, state.leadTimeUnit)) + '.</div>'
+          : '';
+
+        var footerNote = paidReceipt
+          ? 'This is a paid invoice for the works listed.'
+          : (invoiceDoc
+            ? 'This is an invoice for the works and expenses listed.'
+            : 'Figures are a ' + title.toLowerCase() + ' and exclude items not listed.');
+
         return '<div style="font-family:\'IBM Plex Sans\',Arial,sans-serif;color:#0f172a;">' +
           '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid #0B3D91;padding-bottom:12px;">' +
             '<div><div style="font-size:20px;font-weight:800;color:#0B3D91;">' + esc(name) + '</div>' +
               '<div style="margin-top:6px;font-size:11px;color:#334155;white-space:pre-line;line-height:1.45;">' + esc(meta.join('\n')) + '</div>' +
             '</div>' +
             '<div style="text-align:right;"><div style="font-size:22px;font-weight:800;color:#0B3D91;">' + title.toUpperCase() + '</div>' +
-              '<div style="font-size:11px;color:#475569;">' + esc(state.ref || 'Unreferenced job') + '<br>' + esc(dateLabel) + '</div></div>' +
+              '<div style="font-size:11px;color:#475569;">' + esc(state.ref || (invoiceDoc ? 'Unnumbered invoice' : 'Unreferenced job')) + '<br>' + esc(dateLabel) + '</div></div>' +
           '</div>' +
-          (asInvoice
-            ? '<div style="margin-top:12px;padding:12px;background:#ECFDF5;border:2px solid #059669;border-radius:8px;">' +
-                '<div style="font-size:18px;font-weight:800;color:#065F46;">PAID IN FULL</div>' +
-                '<div style="margin-top:4px;font-size:11px;color:#065F46;">' +
-                  (state.paidAt ? 'Paid ' + esc(formatWhen(state.paidAt)) + '. ' : '') +
-                  (state.completedAt ? 'Works completed ' + esc(formatWhen(state.completedAt)) + '. ' : '') +
-                  'Amount due ' + money(0) + '.' +
-                '</div></div>'
-            : '') +
+          paidBanner +
           extraIntro +
-          '<div style="margin-top:12px;font-size:12px;"><strong>Prepared for</strong><br>' +
-            esc(state.client || 'Client TBC') + '<br>' + esc(state.address || '') +
-            (leadTimeText(state.leadTimeValue, state.leadTimeUnit)
-              ? '<br><strong>Estimated lead time:</strong> ' + esc(leadTimeText(state.leadTimeValue, state.leadTimeUnit))
-              : '') +
-          '</div>' +
+          partyBlock +
           pdfRows('Materials', [{ label: 'Item' }, { label: 'Qty', right: true }, { label: 'Unit price', right: true }, { label: 'Line total', right: true }], materialRows) +
           pdfRows('Labour', [{ label: 'Worker type' }, { label: 'Hours', right: true }, { label: 'Rate', right: true }, { label: 'Line total', right: true }], laborRows) +
-          '<h2 style="margin:16px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Travel</h2>' +
-          '<table style="width:100%;border-collapse:collapse;font-size:11px;"><tr>' +
-            '<td style="padding:5px 4px;">Mileage ' + num(state.travel.miles) + ' × ' + money(state.travel.rate) + '</td>' +
-            '<td style="padding:5px 4px;text-align:right;">' + money(num(state.travel.miles) * num(state.travel.rate)) + '</td></tr>' +
-            '<tr><td style="padding:5px 4px;">Parking / tolls</td><td style="padding:5px 4px;text-align:right;">' + money(state.travel.fees) + '</td></tr>' +
-            '<tr><td style="padding:5px 4px;font-weight:700;">Travel total</td><td style="padding:5px 4px;text-align:right;font-weight:700;">' + money(t.travel) + '</td></tr></table>' +
+          travelBlock +
           pdfRows('Plant & tool hire', [{ label: 'Equipment' }, { label: 'Days', right: true }, { label: 'Day rate', right: true }, { label: 'Line total', right: true }], plantRows) +
-          pdfRows('Running costs', [{ label: 'Expense' }, { label: 'Basis' }, { label: 'Applied', right: true }], ohRows) +
+          pdfRows(ohTitle, [{ label: 'Expense' }, { label: 'Basis' }, { label: 'Applied', right: true }], ohRows) +
           '<div style="margin-top:18px;padding:12px;background:#0B3D91;color:#fff;border-radius:8px;">' +
             '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Works subtotal</span><span>' + money(t.works) + '</span></div>' +
-            '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Overheads</span><span>' + money(t.overheads) + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>' + ohSummaryLabel + '</span><span>' + money(t.overheads) + '</span></div>' +
             '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Net</span><span>' + money(t.net) + '</span></div>' +
             '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;"><span>' + (t.taxRate ? 'VAT (' + t.taxRate + '%)' : 'VAT not charged') + '</span><span>' + money(t.tax) + '</span></div>' +
             '<div style="display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid #FFD60A;padding-top:8px;">' +
               '<span style="font-size:13px;font-weight:700;color:#FFD60A;">Grand total</span>' +
               '<span style="font-size:22px;font-weight:800;color:#FFD60A;">' + money(t.grand) + '</span></div>' +
-            (asInvoice
-              ? '<div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px;"><span>Amount due</span><span>' + money(0) + '</span></div>'
+            (invoiceDoc || asInvoice
+              ? '<div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px;"><span>Amount due</span><span>' + money(amountDue) + '</span></div>'
               : '') +
           '</div>' +
           extrasPdf +
-          (leadTimeText(state.leadTimeValue, state.leadTimeUnit)
-            ? '<h2 style="margin:18px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Lead time</h2>' +
-              '<div style="font-size:10px;line-height:1.45;color:#334155;">Works are estimated to start ' + esc(leadTimeText(state.leadTimeValue, state.leadTimeUnit)) + '.</div>'
-            : '') +
-          (asInvoice
-            ? '<h2 style="margin:18px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Payment</h2>' +
-              '<div style="font-size:10px;line-height:1.45;color:#334155;">This invoice has been paid in full. No further payment is due.</div>'
-            : (paymentHtml
-              ? '<h2 style="margin:18px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Payment terms</h2>' +
-                '<div style="font-size:10px;line-height:1.45;color:#334155;">' + paymentHtml + '</div>'
-              : '') +
-              bankPayHtml(state, true)) +
-          (termsHtml
-            ? '<h2 style="margin:18px 0 6px;font-size:13px;color:#0B3D91;border-bottom:2px solid #FFD60A;padding-bottom:4px;">Terms and conditions</h2>' +
-              '<div style="font-size:9px;line-height:1.45;color:#334155;">' + termsHtml + '</div>'
-            : '') +
-          (asInvoice ? '' : signaturePdfHtml(state)) +
-          '<p style="margin-top:14px;font-size:9px;color:#64748b;">Prepared with BidBolt. ' +
-            (asInvoice ? 'This is a paid invoice for the works listed.' : 'Figures are a ' + title.toLowerCase() + ' and exclude items not listed.') +
-          '</p>' +
+          leadSection +
+          paymentSection +
+          termsSection +
+          (invoiceDoc || asInvoice ? '' : signaturePdfHtml(state)) +
+          '<p style="margin-top:14px;font-size:9px;color:#64748b;">Prepared with BidBolt. ' + footerNote + '</p>' +
         '</div>';
       }
 
@@ -3044,14 +3431,15 @@
       }
 
       function downloadPdfNow(asInvoice) {
-        var kind = asInvoice ? 'Invoice' : docTitle();
-        var filename = 'BidBolt-' + kind + '-' + (state.ref || 'job') + '.pdf';
+        var forcePaid = !!asInvoice;
+        var kind = (forcePaid || isInvoice(state)) ? 'Invoice' : docTitle();
+        var filename = 'BidBolt-' + kind + '-' + (state.ref || (isInvoice(state) ? 'invoice' : 'job')) + '.pdf';
         filename = filename.replace(/[^\w.\-]+/g, '_');
-        var inner = buildPdfHtml(asInvoice);
+        var inner = buildPdfHtml(forcePaid);
         els.pdf.innerHTML = inner;
 
-        var activeBtn = asInvoice ? document.getElementById('btn-paid-invoice') : els.pdfBtn;
-        var restoreLabel = asInvoice ? 'Paid invoice PDF' : pdfButtonLabel();
+        var activeBtn = forcePaid && !isInvoice(state) ? document.getElementById('btn-paid-invoice') : els.pdfBtn;
+        var restoreLabel = forcePaid && !isInvoice(state) ? 'Paid invoice PDF' : pdfButtonLabel();
         if (activeBtn) {
           activeBtn.disabled = true;
           activeBtn.textContent = 'Making PDF…';
@@ -3163,13 +3551,29 @@
         upsertJob(state);
         var keepType = state.docType;
         state = emptyJob();
-        state.docType = keepType;
+        state.docType = keepType === 'estimate' || keepType === 'invoice' ? keepType : 'quote';
+        if (state.docType === 'invoice') {
+          state.ref = nextInvoiceRef();
+          state.leadTimeValue = '';
+          state.overheads = [{ id: uid(), name: '', type: 'fixed', value: '' }];
+        }
         activeTemplate = '';
         persistJobs();
         renderAll();
       });
 
       els.pdfBtn.addEventListener('click', downloadPdf);
+
+      document.getElementById('btn-this-week').addEventListener('click', function () {
+        var range = thisWeekRange();
+        state.periodStart = range.start;
+        state.periodEnd = range.end;
+        if (els.periodStart) els.periodStart.value = range.start;
+        if (els.periodEnd) els.periodEnd.value = range.end;
+        persistJobSoon();
+      });
+      document.getElementById('btn-invoice-paid').addEventListener('click', function () { setJobStatus('paid'); });
+      document.getElementById('btn-invoice-unpaid').addEventListener('click', function () { setJobStatus('unpaid'); });
 
       document.getElementById('btn-home').addEventListener('click', function () { setView('quote'); });
       document.getElementById('btn-profile').addEventListener('click', function () {
@@ -3269,6 +3673,18 @@
           }
           return;
         }
+        var tradeCard = t.closest('[data-trade-id]');
+        if (tradeCard && t.dataset.tradeField) {
+          var tradeItem = tradeById(tradeCard.dataset.tradeId);
+          if (tradeItem) {
+            if (t.dataset.tradeField === 'name') tradeItem.name = t.value;
+            else tradeItem[t.dataset.tradeField] = t.value === '' ? '' : num(t.value);
+            els.profileStatus.textContent = 'Saving…';
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(persistProfile, 250);
+          }
+          return;
+        }
         if (t.id === 'p-company') profile.companyName = t.value;
         else if (t.id === 'p-trading') profile.tradingAs = t.value;
         else if (t.id === 'p-contact') profile.contactName = t.value;
@@ -3279,8 +3695,8 @@
         else if (t.id === 'p-vat') profile.vatNumber = t.value;
         else if (t.id === 'p-number') profile.companyNumber = t.value;
         else if (t.id === 'p-payment') profile.paymentTerms = t.value;
+        else if (t.id === 'p-invoice-prefix') profile.invoicePrefix = t.value || 'INV';
         else if (t.id === 'p-margin') profile.materialsMargin = t.value === '' ? '' : num(t.value);
-        else if (t.id === 'p-labour-rate') profile.labourRate = t.value === '' ? '' : num(t.value);
         else if (t.id === 'p-overhead-name') profile.overheadName = t.value;
         else if (t.id === 'p-overhead-type') {
           profile.overheadType = t.value === 'percent' ? 'percent' : 'fixed';
@@ -3329,12 +3745,30 @@
           if (last) last.focus();
           return;
         }
+        if (e.target.closest('#btn-add-trade')) {
+          tradeItems().push(blankTrade());
+          renderTradeList();
+          persistProfile();
+          var tradeInputs = document.querySelectorAll('#trade-list [data-trade-field="name"]');
+          var lastTrade = tradeInputs[tradeInputs.length - 1];
+          if (lastTrade) lastTrade.focus();
+          return;
+        }
         var remove = e.target.closest('[data-delete-stock]');
         if (remove) {
           var card = remove.closest('[data-stock-id]');
           if (!card) return;
           profile.stock = stockItems().filter(function (item) { return item.id !== card.dataset.stockId; });
           renderStockList();
+          persistProfile();
+          return;
+        }
+        var removeTrade = e.target.closest('[data-delete-trade]');
+        if (removeTrade) {
+          var tradeCard = removeTrade.closest('[data-trade-id]');
+          if (!tradeCard) return;
+          profile.trades = tradeItems().filter(function (item) { return item.id !== tradeCard.dataset.tradeId; });
+          renderTradeList();
           persistProfile();
         }
       });
